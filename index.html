@@ -1,25 +1,14 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<!-- PWA Manifest & Service Worker -->
-<link rel="manifest" href="/manifest.json" />
-<meta name="theme-color" content="#006a4e" />
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-  }
-</script>
-
-<!-- Supabase Cloud Client SDK -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EPI Search DNCC</title>
+  <title>EPI Search DNCC — ঢাকা উত্তর সিটি কর্পোরেশন ইপিআই টিকাকেন্দ্র ও ইনফরমেশন</title>
 
-  <!-- Google Fonts: Hind Siliguri -->
+  <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -28,7 +17,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Hind Siliguri"', 'sans-serif'],
+            sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
           },
           colors: {
             bdgreen: '#006a4e',
@@ -39,23 +28,21 @@
     };
   </script>
 
-  <!-- FontAwesome & Lucide Icons CDN -->
+  <!-- FontAwesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Optional Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     body {
-      font-family: 'Hind Siliguri', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       background-color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .glass-nav {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-    }
     @keyframes slideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -63,22 +50,19 @@
     .animate-slide-up {
       animation: slideUp 0.25s ease-out forwards;
     }
-    pre code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
   </style>
 </head>
 <body class="text-slate-800 antialiased min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION CONTAINER -->
-  <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
   <!-- GLOBAL CONFIRMATION MODAL -->
   <div id="confirm-modal" class="fixed inset-0 z-[95] hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 animate-slide-up">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
         </div>
         <div>
           <h3 id="confirm-title" class="text-lg font-bold text-slate-900">নিশ্চিত করুন</h3>
@@ -97,8 +81,8 @@
     <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden animate-slide-up">
       <div class="relative bg-slate-900">
         <img id="zoom-banner-img" src="" alt="Banner Preview" class="w-full max-h-[60vh] object-contain mx-auto" />
-        <button onclick="closeModal('banner-zoom-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/70 hover:bg-slate-900 text-white flex items-center justify-center">
-          <i data-lucide="x" class="w-5 h-5"></i>
+        <button onclick="closeModal('banner-zoom-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <div class="p-5 space-y-2">
@@ -107,7 +91,7 @@
         <div class="pt-2">
           <a id="zoom-banner-cta" href="https://vaxepi.gov.bd/" target="_blank" rel="noopener noreferrer"
             class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white font-semibold text-sm transition">
-            <i data-lucide="external-link" class="w-4 h-4"></i> <span id="zoom-banner-cta-text">VaxEPI রেজিস্ট্রেশন করুন</span>
+            <i class="fa-solid fa-up-right-from-square"></i> <span id="zoom-banner-cta-text">VaxEPI রেজিস্ট্রেশন করুন</span>
           </a>
         </div>
       </div>
@@ -115,12 +99,12 @@
   </div>
 
   <!-- =========================================================
-       MAIN CONTAINER: APP MODE
+       MAIN APP CONTAINER (NO TOP <header> BAR)
   ========================================================== -->
   <div id="mode-app" class="flex-1 flex flex-col">
 
-    <!-- 1. CLEAN AUTHENTICATION VIEW (ONLY লগইন & রেজিস্ট্রেশন — NO DEMO UI) -->
-    <div id="auth-view" class="flex-1 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50">
+    <!-- 1. UNIFIED AUTHENTICATION VIEW (#authScreen) -->
+    <div id="authScreen" class="flex-1 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-slate-50 to-teal-50">
       <div class="w-full max-w-md my-4">
         <!-- Official Identity Card Header -->
         <div class="text-center mb-5">
@@ -135,14 +119,12 @@
                  onerror="this.src='https://placehold.co/80x80/0d9488/ffffff?text=EPI'"
                  class="w-14 h-14 object-contain" />
           </div>
-          <p class="text-sm font-bold text-[#006a4e]">ঢাকা উত্তর সিটি কর্পোরেশন</p>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ডিএনসিসি ইপিআই টিকাকেন্দ্র ও ইনফরমেশন</h2>
+          <h1 class="text-lg sm:text-xl font-bold text-[#006a4e]">ঢাকা উত্তর সিটি কর্পোরেশন - ডিএনসিসি ইপিআই টিকাকেন্দ্র ও ইনফরমেশন</h1>
           <p class="text-xs sm:text-sm text-slate-600 mt-0.5">নিকটস্থ টিকাকেন্দ্র, টিকা ক্যালকুলেটর ও ক্যাম্পেইনের তথ্য সেবা</p>
         </div>
 
         <!-- Unified Login / Registration Card -->
         <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
-          <!-- Only Two Tabs: লগইন & রেজিস্ট্রেশন -->
           <div class="grid grid-cols-2 bg-slate-100 p-1.5 gap-1">
             <button id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2.5 px-3 rounded-2xl text-sm font-bold transition bg-white text-[#006a4e] shadow-xs">
               লগইন
@@ -158,7 +140,7 @@
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">মোবাইল নাম্বার / ইউজার আইডি</label>
                 <div class="relative">
-                  <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                  <i class="fa-solid fa-user text-slate-400 text-sm absolute left-3.5 top-3.5"></i>
                   <input type="text" id="login-identifier" required placeholder="017XXXXXXXX"
                     class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
                 </div>
@@ -166,13 +148,13 @@
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">পাসওয়ার্ড</label>
                 <div class="relative">
-                  <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                  <i class="fa-solid fa-lock text-slate-400 text-sm absolute left-3.5 top-3.5"></i>
                   <input type="password" id="login-password" required placeholder="আপনার পাসওয়ার্ড দিন"
                     class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
                 </div>
               </div>
               <button type="submit" class="w-full py-3 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white font-bold shadow-md transition flex items-center justify-center gap-2">
-                <i data-lucide="log-in" class="w-4 h-4"></i> লগইন করুন
+                <i class="fa-solid fa-right-to-bracket"></i> লগইন করুন
               </button>
             </form>
 
@@ -195,8 +177,8 @@
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] outline-none text-sm" />
               </div>
               <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">ওয়ার্ড / এলাকা *</label>
-                <select id="reg-ward" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] bg-white outline-none text-sm"></select>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">ওয়ার্ড / এলাকা (ঐচ্ছিক)</label>
+                <select id="reg-ward" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] bg-white outline-none text-sm"></select>
               </div>
               <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">পাসওয়ার্ড তৈরি করুন *</label>
@@ -204,7 +186,7 @@
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] outline-none text-sm" />
               </div>
               <button type="submit" class="w-full py-3 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white font-bold shadow-md transition flex items-center justify-center gap-2">
-                <i data-lucide="user-plus" class="w-4 h-4"></i> রেজিস্ট্রেশন সম্পন্ন করুন
+                <i class="fa-solid fa-user-plus"></i> রেজিস্ট্রেশন সম্পন্ন করুন
               </button>
             </form>
             <p class="text-center text-xs text-slate-500 mt-4">
@@ -215,59 +197,82 @@
       </div>
     </div>
 
-    <!-- 2. PUBLIC USER DASHBOARD -->
-    <div id="public-view" class="hidden flex-1 flex-col pb-16 md:pb-6">
-      <!-- Sub-navigation Bar (Desktop) -->
-      <div class="bg-white border-b border-slate-200 hidden md:block">
-        <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between">
-          <nav class="flex items-center gap-1.5">
+    <!-- 2. PUBLIC USER DASHBOARD (#publicDashboard) -->
+    <div id="publicDashboard" class="hidden flex-1 flex-col pb-16 md:pb-6">
+      <!-- Top Control Bar inside Public Dashboard -->
+      <div class="bg-white border-b border-slate-200 shadow-2xs sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="https://thumb.wikimedia.org/wikipedia/en/thumb/4/45/Dhaka_North_City_Corporation_Logo.svg/330px-Dhaka_North_City_Corporation_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
+                 alt="DNCC" onerror="this.src='https://placehold.co/48x48/006a4e/ffffff?text=DNCC'"
+                 class="w-9 h-9 object-contain rounded-full border border-emerald-200 p-0.5 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">স্বাগতম, <span id="pub-user-name" class="text-[#006a4e]">নাগরিক ব্যবহারকারী</span></p>
+              <p id="pub-user-mobile" class="text-[11px] text-slate-500 truncate">01711000000</p>
+            </div>
+          </div>
+
+          <!-- Quick VaxEPI Link + Prominent Red Logout Button -->
+          <div class="flex items-center gap-2 shrink-0 ml-auto">
+            <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener noreferrer"
+               class="px-3 sm:px-4 py-2 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition">
+              <i class="fa-solid fa-up-right-from-square"></i>
+              <span>VaxEPI পোর্টাল</span>
+            </a>
+            <button onclick="logoutUser()"
+               class="px-3.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>লগআউট</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Tabs -->
+        <div class="hidden md:block border-t border-slate-100 bg-slate-50/70">
+          <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2">
             <button onclick="switchPublicTab('centers')" data-pub-tab="centers" class="pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#006a4e] text-white transition flex items-center gap-2">
-              <i data-lucide="map-pin" class="w-4 h-4"></i> নিকটস্থ টিকাকেন্দ্র
+              <i class="fa-solid fa-location-dot"></i> টিকাকেন্দ্র খুঁজুন
             </button>
-            <button onclick="switchPublicTab('calculator')" data-pub-tab="calculator" class="pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
-              <i data-lucide="calculator" class="w-4 h-4"></i> টিকা ক্যালকুলেটর
+            <button onclick="switchPublicTab('calculator')" data-pub-tab="calculator" class="pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+              <i class="fa-solid fa-calculator"></i> টিকা ক্যালকুলেটর
             </button>
-            <button onclick="switchPublicTab('campaigns')" data-pub-tab="campaigns" class="pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2">
-              <i data-lucide="megaphone" class="w-4 h-4"></i> বিশেষ ক্যাম্পেইন ও VaxEPI
+            <button onclick="switchPublicTab('campaigns')" data-pub-tab="campaigns" class="pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2">
+              <i class="fa-solid fa-bullhorn"></i> বিশেষ ক্যাম্পেইন
             </button>
-          </nav>
-          <div class="text-right">
-            <p id="pub-user-name" class="text-xs font-bold text-slate-800">নাগরিক ব্যবহারকারী</p>
-            <p id="pub-user-mobile" class="text-[11px] text-slate-500">01711000000</p>
           </div>
         </div>
       </div>
 
       <main class="max-w-6xl w-full mx-auto px-4 py-5 space-y-5 flex-1">
 
-        <!-- BANNER & POSTER CAROUSEL -->
+        <!-- AUTO-SLIDING BANNER & POSTER CAROUSEL -->
         <section id="public-banner-section" class="relative rounded-3xl overflow-hidden shadow-md border border-slate-200 bg-slate-900">
           <div id="banner-carousel-track" class="relative min-h-[200px] sm:min-h-[240px]"></div>
           <button onclick="prevBanner()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition z-10">
-            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            <i class="fa-solid fa-chevron-left"></i>
           </button>
           <button onclick="nextBanner()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition z-10">
-            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            <i class="fa-solid fa-chevron-right"></i>
           </button>
           <div id="banner-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10"></div>
         </section>
 
-        <!-- TAB 1: NEARBY CENTERS -->
+        <!-- TAB 1: FIND CENTERS -->
         <section id="pub-tab-centers" class="space-y-5">
           <!-- GPS & Area Selector Banner -->
           <div class="bg-gradient-to-r from-[#006a4e] to-teal-700 rounded-2xl p-4 sm:p-5 text-white shadow-md">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
                 <h2 class="text-lg font-bold flex items-center gap-2">
-                  <i data-lucide="navigation" class="w-5 h-5"></i> আপনার নিকটস্থ টিকাকেন্দ্র খুঁজুন
+                  <i class="fa-solid fa-location-crosshairs"></i> আপনার নিকটস্থ টিকাকেন্দ্র খুঁজুন
                 </h2>
                 <p id="location-status-text" class="text-emerald-100 text-xs sm:text-sm mt-0.5">
-                  জিপিএস চালু করে অথবা এলাকা বেছে নিয়ে সবচেয়ে কাছের টিকাকেন্দ্রের দূরত্ব (কি.মি.) ও দায়িত্বপ্রাপ্ত কর্মকর্তাদের তথ্য দেখুন।
+                  জিপিএস চালু করে অথবা এলাকা বেছে নিয়ে সবচেয়ে কাছের টিকাকেন্দ্রের দূরত্ব (কিলোমিটার) ও দায়িত্বপ্রাপ্ত কর্মকর্তাদের তথ্য দেখুন।
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="requestUserGPS()" class="px-4 py-2.5 rounded-xl bg-white text-[#006a4e] hover:bg-emerald-50 font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-1.5">
-                  <i data-lucide="locate-fixed" class="w-4 h-4"></i> আমার লোকেশন (GPS)
+                  <i class="fa-solid fa-crosshairs"></i> আমার লোকেশন ব্যবহার করুন
                 </button>
                 <select id="manual-location-select" onchange="setManualLocation(this.value)" class="px-3 py-2.5 rounded-xl bg-emerald-900/60 border border-emerald-400/40 text-white text-xs sm:text-sm font-semibold outline-none">
                   <option value="" class="text-slate-800">এলাকা বেছে নিন...</option>
@@ -285,7 +290,7 @@
           <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div class="relative lg:col-span-2">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm absolute left-3.5 top-3"></i>
                 <input type="text" id="pub-search-input" oninput="renderPublicCenters()" placeholder="কেন্দ্র, ঠিকানা, কর্মকর্তা বা ওয়ার্ড খুঁজুন..."
                   class="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-200 focus:border-[#006a4e] outline-none text-sm" />
               </div>
@@ -296,8 +301,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="setCenterTypeFilter('all')" data-type-pill="all" class="type-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#006a4e] text-white transition">সব কেন্দ্র</button>
-                <button onclick="setCenterTypeFilter('স্থায়ী')" data-type-pill="স্থায়ী" class="type-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">স্থায়ী (ওয়ার্ড ইপিআই রুম)</button>
-                <button onclick="setCenterTypeFilter('স্যাটেলাইট')" data-type-pill="স্যাটেলাইট" class="type-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">স্যাটেলাইট কেন্দ্র</button>
+                <button onclick="setCenterTypeFilter('স্থায়ী')" data-type-pill="স্থায়ী" class="type-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">স্থায়ী-ওয়ার্ড ইপিআই রুম</button>
+                <button onclick="setCenterTypeFilter('স্যাটেলাইট')" data-type-pill="স্যাটেলাইট" class="type-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">স্যাটেলাইট</button>
               </div>
               <span id="pub-centers-count" class="text-xs font-bold text-slate-500">মোট ০টি কেন্দ্র</span>
             </div>
@@ -311,7 +316,7 @@
         <section id="pub-tab-calculator" class="hidden space-y-5">
           <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200">
             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2 mb-1">
-              <i data-lucide="syringe" class="w-5 h-5 text-[#006a4e]"></i> টিকা ক্যালকুলেটর ও নির্দেশিকা
+              <i class="fa-solid fa-syringe text-[#006a4e]"></i> টিকা ক্যালকুলেটর ও নির্দেশিকা
             </h2>
             <p class="text-xs text-slate-500 mb-4">জন্ম তারিখ, লিঙ্গ ও ক্যাটাগরি দিলে কোন টিকা প্রযোজ্য এবং সম্ভাব্য তারিখ কবে তা সাথে সাথে দেখাবে।</p>
 
@@ -338,7 +343,7 @@
               </div>
               <div class="flex items-end">
                 <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white font-bold text-sm transition flex items-center justify-center gap-1.5">
-                  <i data-lucide="check-circle-2" class="w-4 h-4"></i> প্রযোজ্য টিকা দেখুন
+                  <i class="fa-solid fa-circle-check"></i> প্রযোজ্য টিকা দেখুন
                 </button>
               </div>
             </form>
@@ -380,18 +385,18 @@
           </div>
         </section>
 
-        <!-- TAB 3: SPECIAL CAMPAIGNS & VAXEPI -->
+        <!-- TAB 3: SPECIAL CAMPAIGNS -->
         <section id="pub-tab-campaigns" class="hidden space-y-5">
           <div class="bg-gradient-to-r from-[#006a4e] via-teal-700 to-emerald-700 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-lg sm:text-xl font-bold flex items-center gap-2">
-                <i data-lucide="megaphone" class="w-5 h-5"></i> বিশেষ টিকাদান ক্যাম্পেইন
+                <i class="fa-solid fa-bullhorn"></i> বিশেষ টিকাদান ক্যাম্পেইন
               </h2>
               <p class="text-emerald-100 text-xs sm:text-sm mt-1">ক্যাম্পেইনের টিকা নিতে VaxEPI পোর্টালে অনলাইন রেজিস্ট্রেশন করুন এবং নিকটস্থ বুথ ও কর্মকর্তাদের তথ্য দেখুন।</p>
             </div>
             <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener noreferrer"
               class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg transition flex items-center justify-center gap-2 shrink-0">
-              <i data-lucide="external-link" class="w-4 h-4"></i> VaxEPI তে ক্যাম্পেইন টিকা রেজিস্ট্রেশন করুন
+              <i class="fa-solid fa-up-right-from-square"></i> VaxEPI-তে রেজিস্ট্রেশন করুন
             </a>
           </div>
           <div id="pub-campaigns-list" class="space-y-5"></div>
@@ -401,63 +406,76 @@
       <!-- Mobile Bottom Navigation -->
       <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
         <button onclick="switchPublicTab('centers')" data-pub-tab="centers" class="pub-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[#006a4e] font-bold">
-          <i data-lucide="map-pin" class="w-5 h-5"></i><span class="text-[11px]">টিকাকেন্দ্র</span>
+          <i class="fa-solid fa-location-dot text-base"></i><span class="text-[11px]">টিকাকেন্দ্র খুঁজুন</span>
         </button>
         <button onclick="switchPublicTab('calculator')" data-pub-tab="calculator" class="pub-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium">
-          <i data-lucide="calculator" class="w-5 h-5"></i><span class="text-[11px]">ক্যালকুলেটর</span>
+          <i class="fa-solid fa-calculator text-base"></i><span class="text-[11px]">টিকা ক্যালকুলেটর</span>
         </button>
         <button onclick="switchPublicTab('campaigns')" data-pub-tab="campaigns" class="pub-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium">
-          <i data-lucide="megaphone" class="w-5 h-5"></i><span class="text-[11px]">ক্যাম্পেইন</span>
+          <i class="fa-solid fa-bullhorn text-base"></i><span class="text-[11px]">বিশেষ ক্যাম্পেইন</span>
         </button>
       </nav>
 
-      <!-- Floating Advice & Live Chat Button -->
+      <!-- Floating Support Button (Bottom Right) -->
       <button onclick="toggleHelpDrawer()" class="fixed bottom-20 md:bottom-6 right-4 z-50 px-4 py-3 rounded-full bg-[#006a4e] hover:bg-emerald-800 text-white font-bold text-sm shadow-xl flex items-center gap-2 transition hover:scale-105">
-        <i data-lucide="message-circle-question" class="w-5 h-5"></i>
-        <span>পরামর্শ ও চ্যাট</span>
+        <i class="fa-solid fa-headset text-base"></i>
+        <span>সহায়তা ও চ্যাট</span>
       </button>
 
-      <!-- Floating Help Drawer (FAQ + Admin WhatsApp Live Chat) -->
+      <!-- Floating Help Drawer (Searchable FAQ + Admin WhatsApp Chat) -->
       <div id="help-drawer" class="fixed bottom-36 md:bottom-20 right-4 z-50 w-[calc(100%-2rem)] max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 hidden flex-col overflow-hidden animate-slide-up max-h-[75vh]">
         <div class="bg-[#006a4e] text-white p-4 flex items-center justify-between">
           <div>
             <h3 class="font-bold text-sm">ইপিআই পরামর্শ ও লাইভ চ্যাট</h3>
             <p class="text-[11px] text-emerald-100">সচরাচর জিজ্ঞাসা (FAQ) ও এডমিন WhatsApp</p>
           </div>
-          <button onclick="toggleHelpDrawer()" class="p-1.5 rounded-lg hover:bg-white/20"><i data-lucide="x" class="w-4 h-4"></i></button>
+          <button onclick="toggleHelpDrawer()" class="p-1.5 rounded-lg hover:bg-white/20"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="grid grid-cols-2 bg-slate-100 p-1 gap-1">
           <button id="help-tab-faq" onclick="switchHelpTab('faq')" class="py-2 rounded-xl text-xs font-bold bg-white text-[#006a4e] shadow-xs">সাধারণ জিজ্ঞাসা (FAQ)</button>
-          <button id="help-tab-wa" onclick="switchHelpTab('wa')" class="py-2 rounded-xl text-xs font-bold text-slate-600">WhatsApp লাইভ চ্যাট</button>
+          <button id="help-tab-wa" onclick="switchHelpTab('wa')" class="py-2 rounded-xl text-xs font-bold text-slate-600">WhatsApp চ্যাট</button>
         </div>
         <div id="help-panel-faq" class="p-3 overflow-y-auto flex-1 space-y-2">
+          <input type="text" id="faq-search-input" oninput="renderPublicFaqs()" placeholder="প্রশ্ন খুঁজুন..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#006a4e] mb-2" />
           <div id="pub-faq-list" class="space-y-2"></div>
         </div>
         <div id="help-panel-wa" class="p-4 hidden flex-col gap-3">
           <p id="wa-welcome-preview" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900"></p>
           <textarea id="wa-message-input" rows="3" placeholder="আপনার প্রশ্ন লিখুন..." class="w-full p-3 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#006a4e] resize-none"></textarea>
           <button onclick="openWhatsAppChat()" class="w-full py-3 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2">
-            <i class="fa-brands fa-whatsapp text-base"></i> WhatsApp-এ চ্যাট শুরু করুন
+            <i class="fa-brands fa-whatsapp text-lg"></i> এডমিনের সাথে WhatsApp চ্যাট
           </button>
         </div>
       </div>
     </div>
 
-    <!-- 3. ADMIN DASHBOARD -->
-    <div id="admin-view" class="hidden flex-1 flex-col pb-12">
-      <div class="max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
-        <!-- Admin Header Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white p-4 rounded-2xl">
-          <div>
-            <h2 class="text-lg font-bold flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i> এডমিন কন্ট্রোল প্যানেল — ডিএনসিসি ইপিআই</h2>
-            <p class="text-xs text-slate-300">ব্যানার, ৫৪ ওয়ার্ডের বার্ষিক মাইক্রোপ্লান (CSV), একাধিক ভ্যাক্সিনেটর, ক্যাম্পেইন, টিকা নির্দেশিকা ও সেটিংস</p>
+    <!-- 3. ADMIN DASHBOARD (#adminDashboard) -->
+    <div id="adminDashboard" class="hidden flex-1 flex-col pb-12">
+      <!-- Top Control Bar inside Admin Dashboard -->
+      <div class="bg-slate-900 text-white border-b border-slate-800 shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-shield-halved text-lg"></i>
+            </div>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">এডমিন ড্যাশবোর্ড - ডিএনসিসি ইপিআই</h2>
+              <p class="text-[11px] sm:text-xs text-slate-300">৫৪ ওয়ার্ডের মাইক্রোপ্লান (CSV), একাধিক ভ্যাক্সিনেটর, ক্যাম্পেইন, টিকা নির্দেশিকা ও ব্যানার নিয়ন্ত্রণ</p>
+            </div>
           </div>
-          <button onclick="switchToPublicPreview()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="eye" class="w-4 h-4"></i> পাবলিক ভিউ দেখুন
-          </button>
+          <div class="flex flex-wrap items-center gap-2 ml-auto">
+            <button onclick="switchToPublicPreview()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-eye"></i> পাবলিক ভিউ
+            </button>
+            <button onclick="logoutUser()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition shadow-sm">
+              <i class="fa-solid fa-right-from-bracket"></i> লগআউট
+            </button>
+          </div>
         </div>
+      </div>
 
+      <div class="max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
         <!-- KPI Summary Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs">
@@ -482,39 +500,39 @@
           </div>
         </div>
 
-        <!-- Admin Tabs -->
+        <!-- Admin Navigation Tabs -->
         <div class="flex overflow-x-auto gap-2 pb-1">
           <button onclick="switchAdminTab('microplan')" data-adm-tab="microplan" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#006a4e] text-white shadow-xs flex items-center gap-1.5">
-            <i data-lucide="map" class="w-4 h-4"></i> বার্ষিক মাইক্রোপ্লান (৫৪ ওয়ার্ড ও CSV)
-          </button>
-          <button onclick="switchAdminTab('banners')" data-adm-tab="banners" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
-            <i data-lucide="image" class="w-4 h-4"></i> ব্যানার ও পোস্টার
+            <i class="fa-solid fa-map-location-dot"></i> বার্ষিক মাইক্রোপ্লান
           </button>
           <button onclick="switchAdminTab('campaigns')" data-adm-tab="campaigns" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
-            <i data-lucide="megaphone" class="w-4 h-4"></i> বিশেষ ক্যাম্পেইন
+            <i class="fa-solid fa-bullhorn"></i> বিশেষ ক্যাম্পেইন
           </button>
           <button onclick="switchAdminTab('vaccines')" data-adm-tab="vaccines" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
-            <i data-lucide="syringe" class="w-4 h-4"></i> টিকা নির্দেশিকা
+            <i class="fa-solid fa-syringe"></i> টিকা নির্দেশিকা
+          </button>
+          <button onclick="switchAdminTab('banners')" data-adm-tab="banners" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-images"></i> ব্যানার ও পোস্টার
           </button>
           <button onclick="switchAdminTab('settings')" data-adm-tab="settings" class="adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5">
-            <i data-lucide="settings" class="w-4 h-4"></i> হেল্পলাইন, FAQ ও সেটিংস
+            <i class="fa-solid fa-gear"></i> সেটিংস ও FAQ
           </button>
         </div>
 
-        <!-- ADMIN TAB 1: ANNUAL MICROPLAN & CSV (WITH AUTO ZONE-WARD-THANA) -->
+        <!-- ADMIN TAB 1: ANNUAL MICROPLAN -->
         <section id="adm-tab-microplan" class="space-y-5">
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-5 h-5 text-[#006a4e]"></i> ওয়ার্ড সিলেক্ট করে CSV এক্সেল আপলোড (জোন ও থানা অটো-সিলেক্ট)</h3>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-file-csv text-[#006a4e]"></i> ওয়ার্ড সিলেক্ট করে CSV এক্সেল আপলোড (জোন ও থানা অটো-সিলেক্ট)</h3>
                 <p class="text-xs text-slate-500">ওয়ার্ড সিলেক্ট করলেই জোন ও প্রাথমিক থানা স্বয়ংক্রিয়ভাবে বসে যাবে। একাধিক ভ্যাক্সিনেটর সেমিকোলন (;) দিয়ে লিখুন।</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button onclick="downloadSampleCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#006a4e] border border-emerald-200 text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="download" class="w-4 h-4"></i> নমুনা CSV টেমপ্লেট
+                  <i class="fa-solid fa-download"></i> নমুনা CSV টেমপ্লেট
                 </button>
                 <button onclick="exportCentersCSV()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5">
-                  <i data-lucide="file-down" class="w-4 h-4"></i> সব ডেটা CSV এক্সপোর্ট
+                  <i class="fa-solid fa-file-export"></i> সব ডেটা CSV এক্সপোর্ট
                 </button>
               </div>
             </div>
@@ -534,7 +552,7 @@
               </div>
               <div class="flex items-end">
                 <label class="w-full px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold text-center cursor-pointer transition flex items-center justify-center gap-2">
-                  <i data-lucide="upload" class="w-4 h-4"></i> CSV আপলোড করুন
+                  <i class="fa-solid fa-upload"></i> CSV আপলোড করুন
                   <input type="file" accept=".csv" onchange="handleCSVUpload(event, 'annual')" class="hidden" />
                 </label>
               </div>
@@ -545,7 +563,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <input type="text" id="adm-center-search" oninput="renderAdminCenters()" placeholder="টিকাকেন্দ্র, জোন, ওয়ার্ড বা ভ্যাক্সিনেটর খুঁজুন..." class="w-full sm:w-80 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#006a4e]" />
               <button onclick="openCenterModal(null, 'annual')" class="px-4 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i> নতুন টিকাকেন্দ্র যোগ করুন
+                <i class="fa-solid fa-plus"></i> নতুন টিকাকেন্দ্র যোগ করুন
               </button>
             </div>
             <div class="overflow-x-auto">
@@ -565,12 +583,50 @@
           </div>
         </section>
 
-        <!-- ADMIN TAB 2: BANNER & POSTER MANAGER -->
+        <!-- ADMIN TAB 2: SPECIAL CAMPAIGNS -->
+        <section id="adm-tab-campaigns" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">বিশেষ টিকাদান ক্যাম্পেইন ম্যানেজমেন্ট</h3>
+              <p class="text-xs text-slate-500">প্রতিটি ক্যাম্পেইনে VaxEPI রেজিস্ট্রেশন লিংক, ৫৪ ওয়ার্ড অটো-ম্যাপিং বুথ এবং একাধিক ভ্যাক্সিনেটর যুক্ত করা যাবে।</p>
+            </div>
+            <button onclick="openCampaignModal(null)" class="px-4 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> নতুন ক্যাম্পেইন তৈরি করুন
+            </button>
+          </div>
+          <div id="adm-campaigns-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ADMIN TAB 3: VACCINE GUIDELINES -->
+        <section id="adm-tab-vaccines" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-base font-bold text-slate-900">টিকা নির্দেশিকা ও সময়সূচী</h3>
+            <button onclick="openVaccineModal(null)" class="px-4 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> নতুন টিকা নির্দেশিকা
+            </button>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
+                  <th class="py-2.5 px-3 font-bold">টিকার নাম</th>
+                  <th class="py-2.5 px-3 font-bold">ক্যাটাগরি ও লিঙ্গ</th>
+                  <th class="py-2.5 px-3 font-bold">বয়সসীমা (মাস)</th>
+                  <th class="py-2.5 px-3 font-bold">সময়সূচী</th>
+                  <th class="py-2.5 px-3 font-bold text-right">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="adm-vaccines-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ADMIN TAB 4: BANNERS & POSTERS -->
         <section id="adm-tab-banners" class="hidden space-y-5">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3.5">
               <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="image-plus" class="w-5 h-5 text-[#006a4e]"></i> নতুন ব্যানার / পোস্টার যোগ করুন
+                <i class="fa-solid fa-image text-[#006a4e]"></i> নতুন ব্যানার / পোস্টার যোগ করুন
               </h3>
               <form id="form-banner" onsubmit="saveBannerForm(event)" class="space-y-3 text-sm">
                 <input type="hidden" id="bf-id" />
@@ -638,48 +694,11 @@
           </div>
         </section>
 
-        <!-- ADMIN TAB 3: SPECIAL CAMPAIGNS -->
-        <section id="adm-tab-campaigns" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="text-base font-bold text-slate-900">বিশেষ টিকাদান ক্যাম্পেইন ম্যানেজমেন্ট</h3>
-              <p class="text-xs text-slate-500">প্রতিটি ক্যাম্পেইনে VaxEPI রেজিস্ট্রেশন লিংক, ৫৪ ওয়ার্ড অটো-ম্যাপিং বুথ এবং একাধিক ভ্যাক্সিনেটর যুক্ত করা যাবে।</p>
-            </div>
-            <button onclick="openCampaignModal(null)" class="px-4 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-4 h-4"></i> নতুন ক্যাম্পেইন তৈরি করুন
-            </button>
-          </div>
-          <div id="adm-campaigns-list" class="space-y-4"></div>
-        </section>
-
-        <!-- ADMIN TAB 4: VACCINE RULES -->
-        <section id="adm-tab-vaccines" class="hidden space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-base font-bold text-slate-900">টিকা নির্দেশিকা ও সময়সূচী</h3>
-            <button onclick="openVaccineModal(null)" class="px-4 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-4 h-4"></i> নতুন টিকা নির্দেশিকা
-            </button>
-          </div>
-          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs">
-                  <th class="py-2.5 px-3 font-bold">টিকার নাম</th>
-                  <th class="py-2.5 px-3 font-bold">ক্যাটাগরি ও লিঙ্গ</th>
-                  <th class="py-2.5 px-3 font-bold">বয়সসীমা (মাস)</th>
-                  <th class="py-2.5 px-3 font-bold">সময়সূচী</th>
-                  <th class="py-2.5 px-3 font-bold text-right">অ্যাকশন</th>
-                </tr>
-              </thead>
-              <tbody id="adm-vaccines-tbody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- ADMIN TAB 5: HELPLINE, FAQ & SETTINGS -->
+        <!-- ADMIN TAB 5: SETTINGS, SUPABASE & FAQ -->
         <section id="adm-tab-settings" class="hidden space-y-5">
+          <!-- Helpline & WhatsApp -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
-            <h3 class="text-base font-bold text-slate-900">ফুটার হেল্পলাইন নাম্বার, WhatsApp ও ওয়েলকাম মেসেজ</h3>
+            <h3 class="text-base font-bold text-slate-900">ফুটার হেল্পলাইন নাম্বার ও WhatsApp সেটিংস</h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">হেল্পলাইন নাম্বার (শুধু ফুটারে প্রদর্শিত হবে)</label>
@@ -694,18 +713,41 @@
                 <input type="text" id="setting-wa-welcome" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#006a4e]" />
               </div>
             </div>
+
+            <!-- Optional Supabase Cloud Sync Configuration -->
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-[#006a4e]">ঐচ্ছিক ক্লাউড ডাটাবেস সিঙ্ক (Supabase URL &amp; Anon Key)</h4>
+                <span id="supabase-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">লোকাল মোড (LocalStorage)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Project URL</label>
+                  <input type="url" id="setting-sb-url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#006a4e]" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Supabase Anon Public Key</label>
+                  <input type="text" id="setting-sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#006a4e]" />
+                </div>
+              </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <button onclick="saveWhatsAppSetting()" class="px-5 py-2 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold">সেটিংস সেভ করুন</button>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="saveAllSettings()" class="px-5 py-2.5 rounded-xl bg-[#006a4e] hover:bg-emerald-800 text-white text-xs font-bold">সেটিংস সেভ ও সিঙ্ক করুন</button>
+                <button onclick="syncFromSupabase()" class="px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold">ক্লাউড থেকে ডেটা লোড</button>
+              </div>
               <button onclick="resetAllDefaultData()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> ডিফল্ট ডেটা রিসেট করুন
+                <i class="fa-solid fa-rotate-left"></i> ডিফল্ট ডেটা রিসেট করুন
               </button>
             </div>
           </div>
 
+          <!-- FAQ Manager -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-xs space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-base font-bold text-slate-900">সচরাচর জিজ্ঞাসা (FAQ)</h3>
-              <button onclick="openFaqModal(null)" class="px-3.5 py-2 rounded-xl bg-[#006a4e] text-white text-xs font-bold flex items-center gap-1"><i data-lucide="plus" class="w-4 h-4"></i> নতুন FAQ</button>
+              <button onclick="openFaqModal(null)" class="px-3.5 py-2 rounded-xl bg-[#006a4e] text-white text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-plus"></i> নতুন FAQ</button>
             </div>
             <div id="adm-faq-list" class="space-y-2.5"></div>
           </div>
@@ -715,528 +757,7 @@
   </div>
 
   <!-- =========================================================
-       MAIN CONTAINER: STEP-BY-STEP APP CREATION & CODE GUIDE
-  ========================================================== -->
-  <div id="mode-guide" class="hidden flex-1 bg-slate-50 py-6 px-4">
-    <div class="max-w-5xl mx-auto space-y-6">
-      <!-- Hero Banner -->
-      <div class="bg-gradient-to-r from-[#006a4e] via-teal-700 to-emerald-800 rounded-3xl p-6 sm:p-8 text-white shadow-lg space-y-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">০ টাকা খরচ • A-to-Z প্রোডাকশন গাইড</span>
-          <span class="px-3 py-1 rounded-full bg-rose-500/90 text-xs font-bold">১,০০,০০০+ পাবলিক ইউজার সাপোর্ট</span>
-        </div>
-        <h2 class="text-xl sm:text-3xl font-bold leading-snug">শুরু থেকে শেষ পর্যন্ত: ডিএনসিসি ইপিআই অ্যাপ তৈরি, ক্লাউড ডাটাবেস ও লাইভ পাবলিশ গাইড</h2>
-        <p class="text-emerald-100 text-xs sm:text-sm leading-relaxed">
-          কোনো কোডিং অভিজ্ঞতা বা সার্ভার খরচ ছাড়াই কীভাবে এই ক্যানভাস অ্যাপটি আপনার কম্পিউটার বা মোবাইলে সেটআপ করবেন, ফ্রি ক্লাউড ডাটাবেস (Supabase) যুক্ত করবেন, Cloudflare Pages-এ আনলিমিটেড ভিজিটরের জন্য হোস্ট করবেন এবং Android APK বানাবেন—তার সম্পূর্ণ ধাপ নিচে দেওয়া হলো।
-        </p>
-
-        <!-- Interactive Progress Tracker -->
-        <div class="bg-slate-950/30 rounded-2xl p-4 border border-white/15 mt-2">
-          <div class="flex items-center justify-between text-xs font-bold mb-2">
-            <span>আপনার প্রজেক্ট কমপ্লিশন প্রোগ্রেস</span>
-            <span id="guide-progress-text">০ / ৭ ধাপ সম্পন্ন</span>
-          </div>
-          <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
-            <div id="guide-progress-bar" class="h-full bg-emerald-300 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- PART 0: ARCHITECTURE & FREE ACCOUNTS CHECKLIST -->
-      <details open class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">০</span>
-            অংশ ০: আর্কিটেকচার ও ৪টি ফ্রি অ্যাকাউন্ট প্রস্তুতি (০ টাকা খরচ)
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4">
-          <p class="leading-relaxed">
-            পাবলিক অ্যাপে একসাথে হাজার হাজার নাগরিক টিকাকেন্দ্র খুঁজবেন। সাধারণ হোস্টিং নিলে সার্ভার ডাউন হয়ে যায় বা অনেক খরচ হয়। তাই আমরা নিচের <strong>৪টি বিশ্বমানের ফ্রি ক্লাউড সার্ভিস</strong> ব্যবহার করব:
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#006a4e] text-white">১. ফ্রন্টএন্ড অ্যাপ</span>
-              <h4 class="font-bold text-slate-900 pt-1">HTML + Tailwind + JS</h4>
-              <p class="text-xs text-slate-600">ক্যানভাসের এই সিঙ্গেল-ফাইল কোডটিই মূল অ্যাপ, যা অত্যন্ত দ্রুত লোড হয়।</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-700 text-white">২. ক্লাউড ডাটাবেস</span>
-              <h4 class="font-bold text-slate-900 pt-1">Supabase (Free Tier)</h4>
-              <p class="text-xs text-slate-600">৫০০ MB PostgreSQL ডাটাবেস, ৫০,০০০ মাসিক ইউজার ও ১ GB ছবি স্টোরেজ একদম ফ্রি।</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-700 text-white">৩. আনলিমিটেড হোস্টিং</span>
-              <h4 class="font-bold text-slate-900 pt-1">Cloudflare Pages</h4>
-              <p class="text-xs text-slate-600"><strong>Unlimited Bandwidth</strong> এবং ফ্রি SSL সার্টিফিকেট—যতই ভিজিটর আসুক ১ টাকাও লাগবে না।</p>
-            </div>
-            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">৪. অ্যান্ড্রয়েড অ্যাপ</span>
-              <h4 class="font-bold text-slate-900 pt-1">PWABuilder (APK)</h4>
-              <p class="text-xs text-slate-600">ওয়েবসাইটের লিংক দিয়ে ২ মিনিটেই মোবাইলে ইনস্টলযোগ্য <code>.apk</code> ফাইল তৈরি হবে।</p>
-            </div>
-          </div>
-
-          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
-            <h4 class="font-bold text-slate-900 text-xs sm:text-sm">শুরু করার আগে এই ৪টি ফ্রি অ্যাকাউন্ট খুলে রাখুন:</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-                <span>১. একটি সক্রিয় <strong>Gmail</strong> অ্যাকাউন্ট</span>
-              </label>
-              <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-                <span>২. <a href="https://github.com" target="_blank" class="text-[#006a4e] font-bold underline">github.com</a>-এ ফ্রি অ্যাকাউন্ট</span>
-              </label>
-              <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-                <span>৩. <a href="https://supabase.com" target="_blank" class="text-[#006a4e] font-bold underline">supabase.com</a>-এ ফ্রি অ্যাকাউন্ট (GitHub দিয়ে লগইন)</span>
-              </label>
-              <label class="flex items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-                <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-                <span>৪. <a href="https://dash.cloudflare.com" target="_blank" class="text-[#006a4e] font-bold underline">cloudflare.com</a>-এ ফ্রি অ্যাকাউন্ট</span>
-              </label>
-            </div>
-          </div>
-        </div>
-      </details>
-
-      <!-- PART 1: PROJECT FOLDER & PWA FILES -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">১</span>
-            অংশ ১: প্রজেক্ট ফোল্ডার ও PWA ফাইল তৈরি (`index.html`, `manifest.json`, `sw.js`)
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4">
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-2">
-            <h4 class="font-bold text-[#006a4e]">ক) ফোল্ডার স্ট্রাকচার তৈরি:</h4>
-            <p class="text-xs leading-relaxed">আপনার কম্পিউটার বা মোবাইলের ফাইল ম্যানেজারে <code>dncc-epi-app</code> নামে একটি নতুন ফোল্ডার তৈরি করুন এবং নিচের ৩টি ফাইল রাখুন:</p>
-            <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto">dncc-epi-app/
-├── index.html       (ক্যানভাসের এই সম্পূর্ণ কোডটি কপি করে সেভ করুন)
-├── manifest.json    (নিচের ১ম কোড ব্লকটি কপি করে সেভ করুন)
-└── sw.js            (নিচের ২য় কোড ব্লকটি কপি করে সেভ করুন)</pre>
-            <p class="text-xs text-slate-600">
-              <strong>টিপস:</strong> কম্পিউটারে <strong>VS Code</strong> বা <strong>Notepad</strong> (সেভ করার সময় Encoding: <code>UTF-8</code> দিন) এবং অ্যান্ড্রয়েড মোবাইলে <strong>Spck Editor</strong> বা <strong>Acode</strong> অ্যাপ ব্যবহার করে সহজেই ফাইলগুলো সেভ করতে পারবেন।
-            </p>
-          </div>
-
-          <!-- manifest.json -->
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span>১. manifest.json (মোবাইল অ্যাপের নাম, আইকন ও থিম কনফিগারেশন)</span>
-              <button onclick="copyCodeBlock('code-manifest')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> কোড কপি করুন
-              </button>
-            </div>
-            <pre class="bg-slate-950 text-emerald-300 p-4 text-xs overflow-x-auto"><code id="code-manifest">{
-  "name": "ডিএনসিসি ইপিআই টিকাকেন্দ্র ও ইনফরমেশন",
-  "short_name": "EPI Search DNCC",
-  "description": "ঢাকা উত্তর সিটি কর্পোরেশনের ৫৪টি ওয়ার্ডের ইপিআই টিকাকেন্দ্র, সময়সূচী ও টিকা ক্যালকুলেটর",
-  "start_url": "/index.html",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#006a4e",
-  "icons": [
-    {
-      "src": "https://vaxepi.gov.bd/assets/img/logo_2.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://vaxepi.gov.bd/assets/img/logo_2.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
-}</code></pre>
-          </div>
-
-          <!-- sw.js -->
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span>২. sw.js (Service Worker — অফলাইন ক্যাশিং ও সুপার-ফাস্ট লোডিংয়ের জন্য)</span>
-              <button onclick="copyCodeBlock('code-sw')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> কোড কপি করুন
-              </button>
-            </div>
-            <pre class="bg-slate-950 text-amber-300 p-4 text-xs overflow-x-auto"><code id="code-sw">const CACHE_NAME = 'dncc-epi-cache-v1';
-const ASSETS_TO_CACHE = ['/', '/index.html', '/manifest.json'];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
-  );
-});</code></pre>
-          </div>
-
-          <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-            <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-            <span>অংশ ১ সম্পন্ন: আমি `index.html`, `manifest.json` ও `sw.js` ফাইল তৈরি করেছি।</span>
-          </label>
-        </div>
-      </details>
-
-      <!-- PART 2: SUPABASE CLOUD DATABASE SETUP & SQL SCHEMA -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">২</span>
-            অংশ ২: ফ্রি ক্লাউড ডাটাবেস তৈরি (Supabase) ও ৬টি টেবিলের SQL স্ক্রিপ্ট
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4">
-          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 space-y-2 text-xs leading-relaxed">
-            <h4 class="font-bold text-sky-900 text-sm">Supabase প্রজেক্ট খোলার ধাপসমূহ:</h4>
-            <ol class="list-decimal pl-5 space-y-1.5">
-              <li><a href="https://supabase.com" target="_blank" class="font-bold text-sky-700 underline">supabase.com</a>-এ লগইন করে <strong>"New Project"</strong> বাটনে ক্লিক করুন।</li>
-              <li><strong>Name:</strong> <code>dncc-epi-db</code> দিন এবং একটি শক্তিশালী <strong>Database Password</strong> সেট করুন।</li>
-              <li><strong>Region:</strong> বাংলাদেশের সবচেয়ে কাছে হওয়ার কারণে <strong><code>Southeast Asia (Singapore)</code></strong> সিলেক্ট করুন (এতে অ্যাপ সুপার ফাস্ট চলবে)।</li>
-              <li>প্রজেক্ট তৈরি হলে বাম পাশের মেনু থেকে <strong>Project Settings (গিয়ার আইকন) &rarr; API</strong>-তে যান এবং <strong><code>Project URL</code></strong> ও <strong><code>anon public key</code></strong> কপি করে রাখুন।</li>
-              <li>এবার বাম মেনু থেকে <strong>SQL Editor &rarr; New Query</strong>-তে ক্লিক করে নিচের সম্পূর্ণ SQL কোডটি পেস্ট করে <strong>"Run"</strong> বাটনে চাপ দিন।</li>
-            </ol>
-          </div>
-
-          <!-- Full 6-Table SQL Schema -->
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span>supabase_full_schema.sql (৬টি টেবিল + সিকিউরিটি পলিসি)</span>
-              <button onclick="copyCodeBlock('code-sql')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> SQL কোড কপি করুন
-              </button>
-            </div>
-            <pre class="bg-slate-950 text-sky-300 p-4 text-xs overflow-x-auto"><code id="code-sql">-- ১. নাগরিক ইউজার টেবিল (রেজিস্ট্রেশন ও লগইন)
-CREATE TABLE IF NOT EXISTS app_users (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  name TEXT NOT NULL,
-  mobile TEXT UNIQUE NOT NULL,
-  ward TEXT NOT NULL,
-  password_hash TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- ২. বার্ষিক ও ক্যাম্পেইন টিকাকেন্দ্র টেবিল (একাধিক ভ্যাক্সিনেটর JSONB সহ)
-CREATE TABLE IF NOT EXISTS epi_centers (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  mode TEXT DEFAULT 'annual', -- 'annual' অথবা 'campaign'
-  campaign_id UUID NULL,
-  zone TEXT NOT NULL,
-  ward TEXT NOT NULL,
-  thana TEXT NOT NULL,
-  name TEXT NOT NULL,
-  type TEXT NOT NULL,
-  address TEXT NOT NULL,
-  lat DOUBLE PRECISION NOT NULL,
-  lng DOUBLE PRECISION NOT NULL,
-  days TEXT NOT NULL,
-  hours TEXT NOT NULL,
-  vaccinators JSONB DEFAULT '[]'::jsonb,
-  supervisor_name TEXT,
-  supervisor_phone TEXT,
-  aho_name TEXT,
-  aho_phone TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- ৩. বিশেষ টিকাদান ক্যাম্পেইন টেবিল
-CREATE TABLE IF NOT EXISTS epi_campaigns (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  title TEXT NOT NULL,
-  dates TEXT NOT NULL,
-  target TEXT NOT NULL,
-  description TEXT,
-  vaxepi_url TEXT DEFAULT 'https://vaxepi.gov.bd/',
-  active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- ৪. টিকা নির্দেশিকা ও ক্যালকুলেটর রুল টেবিল
-CREATE TABLE IF NOT EXISTS vaccine_guidelines (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  name TEXT NOT NULL,
-  category TEXT NOT NULL,
-  gender TEXT DEFAULT 'সকল',
-  min_months INT NOT NULL DEFAULT 0,
-  max_months INT NOT NULL DEFAULT 60,
-  schedule TEXT NOT NULL,
-  instructions TEXT NOT NULL
-);
-
--- ৫. ব্যানার ও পোস্টার টেবিল
-CREATE TABLE IF NOT EXISTS app_banners (
-  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-  title TEXT NOT NULL,
-  subtitle TEXT,
-  image_url TEXT NOT NULL,
-  cta_text TEXT DEFAULT 'VaxEPI রেজিস্ট্রেশন করুন',
-  cta_link TEXT DEFAULT 'https://vaxepi.gov.bd/',
-  active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
--- ৬. অ্যাপ সেটিংস ও FAQ টেবিল
-CREATE TABLE IF NOT EXISTS app_settings (
-  key TEXT PRIMARY KEY,
-  value JSONB NOT NULL
-);
-
--- পারফরম্যান্স ইনডেক্স (লক্ষ ইউজারের দ্রুত সার্চের জন্য)
-CREATE INDEX IF NOT EXISTS idx_epi_centers_zone_ward ON epi_centers(zone, ward);
-
--- পাবলিক রিড ও রাইট পলিসি চালু করা
-ALTER TABLE epi_centers ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Public Read Centers" ON epi_centers FOR SELECT USING (true);
-CREATE POLICY "Admin Manage Centers" ON epi_centers FOR ALL USING (true);</code></pre>
-          </div>
-
-          <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-            <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-            <span>অংশ ২ সম্পন্ন: আমি Supabase-এ SQL রান করে টেবিলগুলো তৈরি করেছি।</span>
-          </label>
-        </div>
-      </details>
-
-      <!-- PART 3: CONNECTING SUPABASE TO HTML APP -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">৩</span>
-            অংশ ৩: অ্যাপের সাথে Supabase কানেক্ট ও ব্যানার স্টোরেজ সেটআপ কোড
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4">
-          <p class="text-xs leading-relaxed">
-            বর্তমানে এই অ্যাপটি ব্রাউজারের <code>localStorage</code>-এ চলছে যাতে আপনি সাথে সাথে টেস্ট করতে পারেন। লাইভ সার্ভারে এডমিন কোনো কেন্দ্র বা ব্যানার আপলোড করলে যেন সারা ঢাকার সকল নাগরিক সাথে সাথে দেখতে পান, তার জন্য <code>index.html</code>-এর <code>&lt;head&gt;</code> ট্যাগে নিচের স্ক্রিপ্টটি যোগ করুন:
-          </p>
-
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span>১. &lt;head&gt; ট্যাগে Supabase SDK ও PWA Manifest যুক্ত করুন</span>
-              <button onclick="copyCodeBlock('code-sdk')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> কোড কপি করুন
-              </button>
-            </div>
-            <pre class="bg-slate-950 text-emerald-300 p-4 text-xs overflow-x-auto"><code id="code-sdk">&lt;!-- PWA Manifest & Service Worker --&gt;
-&lt;link rel="manifest" href="/manifest.json" /&gt;
-&lt;meta name="theme-color" content="#006a4e" /&gt;
-&lt;script&gt;
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js'));
-  }
-&lt;/script&gt;
-
-&lt;!-- Supabase Cloud Client SDK --&gt;
-&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;</code></pre>
-          </div>
-
-          <div class="rounded-2xl overflow-hidden border border-slate-200">
-            <div class="bg-slate-900 text-slate-200 px-4 py-2.5 flex items-center justify-between text-xs font-bold">
-              <span>২. JavaScript Cloud Sync কোড (আপনার Project URL ও Anon Key বসান)</span>
-              <button onclick="copyCodeBlock('code-sync')" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> কোড কপি করুন
-              </button>
-            </div>
-            <pre class="bg-slate-950 text-purple-300 p-4 text-xs overflow-x-auto"><code id="code-sync">const SUPABASE_URL = 'https://sbqxcyrbkmhicxkrscak.supabase.co/rest/v1/';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNicXhjeXJia21oaWN4a3JzY2FrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NTQ3MzEsImV4cCI6MjExMjAzMDczMX0._ovcSS9e92f7xoyRoxSbcjzSoquNcgM1XRKrusbfCsc';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-// ক্লাউড থেকে সকল টিকাকেন্দ্র লোড করা
-async function fetchCentersFromCloud() {
-  const { data, error } = await supabaseClient
-    .from('epi_centers')
-    .select('*')
-    .order('created_at', { ascending: false });
-
-  if (!error && data && data.length > 0) {
-    db.centers = data.map(row => ({
-      id: row.id,
-      zone: row.zone,
-      ward: row.ward,
-      thana: row.thana,
-      name: row.name,
-      type: row.type,
-      address: row.address,
-      lat: row.lat,
-      lng: row.lng,
-      days: row.days,
-      hours: row.hours,
-      vaccinators: row.vaccinators || [],
-      supervisorName: row.supervisor_name,
-      supervisorPhone: row.supervisor_phone,
-      ahoName: row.aho_name,
-      ahoPhone: row.aho_phone
-    }));
-    refreshAll();
-  }
-}
-
-// এডমিন প্যানেল থেকে নতুন কেন্দ্র ক্লাউডে সেভ করা
-async function saveCenterToCloud(centerObj) {
-  const { error } = await supabaseClient.from('epi_centers').upsert({
-    zone: centerObj.zone,
-    ward: centerObj.ward,
-    thana: centerObj.thana,
-    name: centerObj.name,
-    type: centerObj.type,
-    address: centerObj.address,
-    lat: centerObj.lat,
-    lng: centerObj.lng,
-    days: centerObj.days,
-    hours: centerObj.hours,
-    vaccinators: centerObj.vaccinators,
-    supervisor_name: centerObj.supervisorName,
-    supervisor_phone: centerObj.supervisorPhone,
-    aho_name: centerObj.ahoName,
-    aho_phone: centerObj.ahoPhone
-  });
-  if (!error) fetchCentersFromCloud();
-}</code></pre>
-          </div>
-
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900">
-            <strong>ব্যানার ছবির জন্য টিপস:</strong> Supabase ড্যাশবোর্ডের <strong>Storage &rarr; New Bucket</strong>-এ গিয়ে <code>banners</code> নামে একটি <strong>Public Bucket</strong> খুলুন। সেখানে পোস্টার আপলোড করে Public URL কপি করে এডমিন ড্যাশবোর্ডের ব্যানার ফর্মে দিলেই দ্রুত লোড হবে।
-          </div>
-
-          <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-            <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-            <span>অংশ ৩ সম্পন্ন: আমি Supabase URL ও Key যুক্ত করেছি।</span>
-          </label>
-        </div>
-      </details>
-
-      <!-- PART 4: GITHUB + CLOUDFLARE PAGES FREE HOSTING -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">৪</span>
-            অংশ ৪: GitHub ও Cloudflare Pages-এ ফ্রি হোস্টিং (আনলিমিটেড ট্রাফিক)
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <h4 class="font-bold text-slate-900 text-sm">ধাপ ক: GitHub-এ কোড আপলোড (টার্মিনাল ছাড়াই)</h4>
-              <ol class="list-decimal pl-5 space-y-1.5">
-                <li><a href="https://github.com" target="_blank" class="font-bold text-[#006a4e] underline">github.com</a>-এ লগইন করে <strong>"+" &rarr; New repository</strong> ক্লিক করুন।</li>
-                <li>Repository name দিন: <code>dncc-epi-portal</code> এবং <strong>Public</strong> সিলেক্ট করে <strong>Create repository</strong> চাপুন।</li>
-                <li><strong>"uploading an existing file"</strong> লিংকে ক্লিক করে আপনার ফোল্ডারের <code>index.html</code>, <code>manifest.json</code> এবং <code>sw.js</code> ফাইল ৩টি ড্র্যাগ করে ছেড়ে দিন এবং নিচে <strong>Commit changes</strong> বাটনে ক্লিক করুন।</li>
-              </ol>
-            </div>
-            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-              <h4 class="font-bold text-[#006a4e] text-sm">ধাপ খ: Cloudflare Pages-এ লাইভ ডিপ্লয়</h4>
-              <ol class="list-decimal pl-5 space-y-1.5">
-                <li><a href="https://dash.cloudflare.com" target="_blank" class="font-bold text-[#006a4e] underline">dash.cloudflare.com</a>-এ লগইন করে বাম মেনু থেকে <strong>Workers &amp; Pages &rarr; Create &rarr; Pages &rarr; Connect to Git</strong>-এ যান।</li>
-                <li>আপনার GitHub অ্যাকাউন্ট কানেক্ট করে <code>dncc-epi-portal</code> রিপোজিটরি সিলেক্ট করুন।</li>
-                <li><strong>Framework preset:</strong> <code>None</code> রেখে <strong>Save and Deploy</strong> বাটনে ক্লিক করুন।</li>
-                <li>মাত্র ৩০ সেকেন্ডের মধ্যে আপনার অ্যাপটি <code>https://dncc-epi-portal.pages.dev</code> লিংকে সারা বিশ্বের জন্য লাইভ হয়ে যাবে! প্রয়োজনে <strong>Custom Domains</strong> থেকে <code>epidhaka.org</code> বা যেকোনো ডোমেইন ফ্রি SSL সহ যুক্ত করতে পারবেন।</li>
-              </ol>
-            </div>
-          </div>
-
-          <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-            <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-            <span>অংশ ৪ সম্পন্ন: আমার অ্যাপটি Cloudflare Pages-এ লাইভ হয়েছে।</span>
-          </label>
-        </div>
-      </details>
-
-      <!-- PART 5: ANDROID APK & PLAY STORE PACKAGING -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">৫</span>
-            অংশ ৫: কোডিং ছাড়াই Android APK ও Google Play Store অ্যাপ তৈরি
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-3 text-xs leading-relaxed">
-          <ol class="list-decimal pl-5 space-y-2">
-            <li>ব্রাউজারে <a href="https://www.pwabuilder.com" target="_blank" class="font-bold text-[#006a4e] underline">www.pwabuilder.com</a> ওপেন করুন।</li>
-            <li>ইনপুট বক্সে আপনার Cloudflare Pages-এর লাইভ লিংক (যেমন: <code>https://dncc-epi-portal.pages.dev</code>) পেস্ট করে <strong>Start</strong> বাটনে ক্লিক করুন।</li>
-            <li>PWABuilder আপনার <code>manifest.json</code> ও <code>sw.js</code> চেক করে স্কোর দেখাবে। এবার <strong>Package for stores &rarr; Android</strong> অপশনে ক্লিক করুন।</li>
-            <li><strong>Package ID:</strong> <code>bd.gov.dncc.episearch</code> দিন, <strong>App name:</strong> <code>EPI Search DNCC</code> দিন এবং <strong>Generate Package</strong> বাটনে ক্লিক করুন।</li>
-            <li>ডাউনলোড হওয়া ZIP ফাইলটি আনজিপ করলেই ভেতরে সরাসরি মোবাইলে ইনস্টল করার জন্য <strong><code>app-release-signed.apk</code></strong> এবং Google Play Store-এ আপলোড করার জন্য <strong><code>app-release-bundle.aab</code></strong> পেয়ে যাবেন!</li>
-          </ol>
-
-          <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-            <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-            <span>অংশ ৫ সম্পন্ন: আমি Android APK তৈরি করেছি।</span>
-          </label>
-        </div>
-      </details>
-
-      <!-- PART 6: EXCEL TO UTF-8 CSV, GOOGLE MAPS GPS & ADMIN WORKFLOW -->
-      <details class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <summary class="p-5 font-bold text-slate-900 cursor-pointer flex items-center justify-between hover:bg-slate-50">
-          <span class="flex items-center gap-2.5">
-            <span class="w-7 h-7 rounded-full bg-[#006a4e] text-white text-xs flex items-center justify-center shrink-0">৬</span>
-            অংশ ৬: Excel থেকে বাংলা CSV তৈরি, Google Maps লোকেশন ও এডমিন চেকলিস্ট
-          </span>
-          <i data-lucide="chevron-down" class="w-5 h-5 text-slate-400 shrink-0"></i>
-        </summary>
-        <div class="px-5 pb-6 pt-3 border-t border-slate-100 text-sm text-slate-700 space-y-4 text-xs leading-relaxed">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-1.5">
-              <h4 class="font-bold text-[#006a4e] text-sm">১. Excel থেকে বাংলা ফন্ট না ভেঙে CSV সেভ করার নিয়ম:</h4>
-              <ul class="list-disc pl-5 space-y-1">
-                <li>এডমিন ড্যাশবোর্ড থেকে প্রথমে <strong>"নমুনা CSV টেমপ্লেট"</strong> ডাউনলোড করুন।</li>
-                <li>Microsoft Excel বা Google Sheets-এ ফাইলটি খুলে আপনার ওয়ার্ডের সকল কেন্দ্রের তথ্য পূরণ করুন।</li>
-                <li>একাধিক ভ্যাক্সিনেটর থাকলে সেমিকোলন (<code>;</code>) দিয়ে লিখুন (যেমন: <code>তাসলিমা খাতুন; মো. কামরুল হাসান</code> এবং মোবাইল ঘরে <code>01711000101; 01711000102</code>)।</li>
-                <li>Excel-এ সেভ করার সময় <strong>File &rarr; Save As &rarr; CSV UTF-8 (Comma delimited) (*.csv)</strong> সিলেক্ট করুন। তাহলে বাংলা লেখা কখনো ভাঙবে না।</li>
-              </ul>
-            </div>
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-              <h4 class="font-bold text-slate-900 text-sm">২. Google Maps থেকে সঠিক জিও লোকেশন (Lat/Lng) নেওয়ার নিয়ম:</h4>
-              <ul class="list-disc pl-5 space-y-1">
-                <li>কম্পিউটারে <a href="https://maps.google.com" target="_blank" class="text-[#006a4e] font-bold underline">maps.google.com</a> খুলে টিকাকেন্দ্রের অবস্থানে মাউসের <strong>Right Click</strong> করলেই উপরে <code>23.8069, 90.3687</code> এর মতো দুটি সংখ্যা দেখাবে—ক্লিক করলেই কপি হয়ে যাবে।</li>
-                <li>প্রথম সংখ্যাটি <strong>অক্ষাংশ (Latitude)</strong> এবং দ্বিতীয়টি <strong>দ্রাঘিমাংশ (Longitude)</strong>।</li>
-                <li>আপনি যদি সরাসরি টিকাকেন্দ্রে উপস্থিত থাকেন, তবে এডমিন ফর্মের <strong>GPS বাটনে</strong> ক্লিক করলেই অটোমেটিক লোকেশন বসে যাবে।</li>
-              </ul>
-            </div>
-          </div>
-
-          <div class="space-y-2 pt-1">
-            <label class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer">
-              <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-              <span>অংশ ৬ সম্পন্ন: আমি নমুনা CSV ও জিও লোকেশন ফরম্যাট বুঝে নিয়েছি।</span>
-            </label>
-            <label class="flex items-center gap-2 bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs font-bold text-[#006a4e] cursor-pointer">
-              <input type="checkbox" onchange="updateGuideProgress()" class="guide-step-cb w-4 h-4 accent-[#006a4e]" />
-              <span>চূড়ান্ত ধাপ সম্পন্ন: অ্যাপের এডমিন পাসওয়ার্ড পরিবর্তন ও প্রোডাকশন লঞ্চের জন্য সম্পূর্ণ প্রস্তুত!</span>
-            </label>
-          </div>
-        </div>
-      </details>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       OFFICIAL FOOTER (HELPLINE ONLY HERE + NUR HAYAT CREDIT)
+       OFFICIAL FOOTER (INTACT WITH HELPLINE, VAXEPI & CREDIT)
   ========================================================== -->
   <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto pb-16 md:pb-0">
     <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -1264,16 +785,16 @@ async function saveCenterToCloud(centerObj) {
         <h4 class="text-sm font-bold text-white">জরুরি হেল্পলাইন ও সরকারি পোর্টাল</h4>
         <div class="flex flex-wrap gap-2">
           <a id="footer-helpline-link" href="tel:16106" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <i data-lucide="phone-call" class="w-3.5 h-3.5"></i> হেল্পলাইন: <span id="footer-helpline-text">১৬১০৬</span>
+            <i class="fa-solid fa-phone-volume"></i> হেল্পলাইন: <span id="footer-helpline-text">১৬১০৬</span>
           </a>
           <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> VaxEPI রেজিস্ট্রেশন
+            <i class="fa-solid fa-up-right-from-square"></i> VaxEPI রেজিস্ট্রেশন
           </a>
         </div>
         <p class="text-[11px] text-slate-400">স্বাস্থ্য বিভাগ, ঢাকা উত্তর সিটি কর্পোরেশন (DNCC), গুলশান-২, ঢাকা।</p>
       </div>
 
-      <!-- Column 3: Credit (Exact Text Requested) -->
+      <!-- Column 3: Credit -->
       <div class="md:text-right flex flex-col justify-between space-y-2">
         <div>
           <p class="text-xs sm:text-sm font-bold text-white">Developed &amp; Maintained by Nur Hayat</p>
@@ -1285,20 +806,20 @@ async function saveCenterToCloud(centerObj) {
   </footer>
 
   <!-- =========================================================
-       ADMIN MODALS (Center with 54-Ward Auto Zone/Thana & Multiple Vaccinators)
+       ADMIN MODALS
   ========================================================== -->
+  <!-- Modal: Center (54-Ward Auto Zone/Thana & Multiple Vaccinators) -->
   <div id="modal-center" class="fixed inset-0 z-[90] hidden items-center justify-center bg-slate-900/50 p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 my-8 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 id="modal-center-title" class="text-lg font-bold text-slate-900">টিকাকেন্দ্র তথ্য যোগ / সম্পাদনা</h3>
-        <button onclick="closeModal('modal-center')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('modal-center')" class="p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="saveCenterForm(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
         <input type="hidden" id="cf-id" />
         <input type="hidden" id="cf-mode" value="annual" />
         <input type="hidden" id="cf-campaign-id" value="" />
 
-        <!-- Ward Select FIRST so Zone & Thana auto-populate -->
         <div>
           <label class="block text-xs font-bold text-[#006a4e] mb-1">১. ওয়ার্ড নং সিলেক্ট করুন (১-৫৪) *</label>
           <select id="cf-ward" required onchange="onCenterModalWardChange()" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-semibold outline-none"></select>
@@ -1315,7 +836,7 @@ async function saveCenterToCloud(centerObj) {
         <div class="sm:col-span-2"><label class="block text-xs font-bold mb-1">টিকাকেন্দ্রের নাম *</label><input type="text" id="cf-name" required class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none focus:border-[#006a4e]" /></div>
         <div><label class="block text-xs font-bold mb-1">কেন্দ্রের ধরন *</label>
           <select id="cf-type" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white outline-none">
-            <option value="স্থায়ী - ওয়ার্ড ইপিআই রুম">স্থায়ী - ওয়ার্ড ইপিআই রুম</option>
+            <option value="স্থায়ী-ওয়ার্ড ইপিআই রুম">স্থায়ী-ওয়ার্ড ইপিআই রুম</option>
             <option value="স্যাটেলাইট">স্যাটেলাইট</option>
           </select>
         </div>
@@ -1330,7 +851,7 @@ async function saveCenterToCloud(centerObj) {
           <div class="flex gap-1.5">
             <input type="number" step="any" id="cf-lng" required class="w-full px-3 py-2 rounded-xl border border-slate-200 outline-none" />
             <button type="button" onclick="fillModalCurrentGPS()" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#006a4e] border border-emerald-200 text-xs font-bold shrink-0" title="বর্তমান GPS নিন">
-              <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+              <i class="fa-solid fa-crosshairs"></i>
             </button>
           </div>
         </div>
@@ -1339,9 +860,9 @@ async function saveCenterToCloud(centerObj) {
         <!-- MULTIPLE VACCINATORS SECTION -->
         <div class="sm:col-span-2 bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-[#006a4e]">ভ্যাক্সিনেটরবৃন্দ (একাধিক ভ্যাক্সিনেটরের নাম ও মোবাইল নম্বর যোগ করা যাবে)</label>
+            <label class="text-xs font-bold text-[#006a4e]">ভ্যাক্সিনেটরবৃন্দ (একাধিক ভ্যাক্সিনেটরের নাম ও মোবাইল নম্বর)</label>
             <button type="button" onclick="addVaccinatorRow()" class="px-2.5 py-1 rounded-lg bg-[#006a4e] hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1">
-              <i data-lucide="plus" class="w-3 h-3"></i> আরও ভ্যাক্সিনেটর
+              <i class="fa-solid fa-plus"></i> আরও ভ্যাক্সিনেটর যোগ করুন
             </button>
           </div>
           <div id="cf-vaccinators-container" class="space-y-2"></div>
@@ -1366,7 +887,7 @@ async function saveCenterToCloud(centerObj) {
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-slate-900">বিশেষ ক্যাম্পেইন</h3>
-        <button onclick="closeModal('modal-campaign')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('modal-campaign')" class="p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="saveCampaignForm(event)" class="space-y-3 text-sm">
         <input type="hidden" id="cmp-id" />
@@ -1391,7 +912,7 @@ async function saveCenterToCloud(centerObj) {
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-slate-900">টিকা নির্দেশিকা</h3>
-        <button onclick="closeModal('modal-vaccine')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('modal-vaccine')" class="p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="saveVaccineForm(event)" class="space-y-3 text-sm">
         <input type="hidden" id="vf-id" />
@@ -1427,7 +948,7 @@ async function saveCenterToCloud(centerObj) {
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-bold text-slate-900">FAQ প্রশ্ন ও উত্তর</h3>
-        <button onclick="closeModal('modal-faq')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('modal-faq')" class="p-1.5 rounded-lg hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form onsubmit="saveFaqForm(event)" class="space-y-3 text-sm">
         <input type="hidden" id="faq-id" />
@@ -1442,10 +963,11 @@ async function saveCenterToCloud(centerObj) {
   </div>
 
   <!-- =========================================================
-       APPLICATION JAVASCRIPT (COMPLETE 54-WARD DNCC MAPPING)
+       APPLICATION JAVASCRIPT
   ========================================================== -->
   <script>
-    const STORAGE_KEY = 'dncc_epi_portal_v4_data';
+    const STORAGE_KEY = 'dncc_epi_portal_v6_data';
+    const SESSION_KEY = 'dncc_epi_session_v6';
 
     // Complete 54 Wards -> Zone & Primary Thana Mapping
     const DNCC_WARD_MAP = {
@@ -1561,7 +1083,7 @@ async function saveCenterToCloud(centerObj) {
         centers: [
           {
             id: 'c1', zone: 'জোন ১', ward: 'ওয়ার্ড ১', thana: 'উত্তরা মডেল (পূর্ব ও পশ্চিম) থানা',
-            name: 'উত্তরা ১ নং ওয়ার্ড স্থায়ী ইপিআই রুম', type: 'স্থায়ী - ওয়ার্ড ইপিআই রুম',
+            name: 'উত্তরা ১ নং ওয়ার্ড স্থায়ী ইপিআই রুম', type: 'স্থায়ী-ওয়ার্ড ইপিআই রুম',
             address: 'সেক্টর-৪, রোড-১৩, ওয়ার্ড কার্যালয় সংলগ্ন, উত্তরা', lat: 23.8685, lng: 90.4008,
             days: 'শনি - বৃহস্পতি', hours: 'সকাল ৯:০০ - দুপুর ২:০০',
             vaccinators: [
@@ -1573,7 +1095,7 @@ async function saveCenterToCloud(centerObj) {
           },
           {
             id: 'c2', zone: 'জোন ২', ward: 'ওয়ার্ড ২', thana: 'পল্লবী থানা',
-            name: 'পল্লবী ২ নং ওয়ার্ড স্থায়ী ইপিআই কেন্দ্র', type: 'স্থায়ী - ওয়ার্ড ইপিআই রুম',
+            name: 'পল্লবী ২ নং ওয়ার্ড স্থায়ী ইপিআই কেন্দ্র', type: 'স্থায়ী-ওয়ার্ড ইপিআই রুম',
             address: 'মিরপুর-১২, ব্লক-ডি, কমিউনিটি সেন্টার নিচতলা', lat: 23.8286, lng: 90.3642,
             days: 'শনি - বৃহস্পতি', hours: 'সকাল ৯:০০ - দুপুর ২:০০',
             vaccinators: [
@@ -1585,7 +1107,7 @@ async function saveCenterToCloud(centerObj) {
           },
           {
             id: 'c3', zone: 'জোন ৩', ward: 'ওয়ার্ড ১৯', thana: 'বনানী ও গুলশান থানা',
-            name: 'গুলশান-বনানী ১৯ নং ওয়ার্ড ইপিআই কেন্দ্র', type: 'স্থায়ী - ওয়ার্ড ইপিআই রুম',
+            name: 'গুলশান-বনানী ১৯ নং ওয়ার্ড ইপিআই কেন্দ্র', type: 'স্থায়ী-ওয়ার্ড ইপিআই রুম',
             address: 'বনানী রোড-১১, ডিএনসিসি স্বাস্থ্যকেন্দ্র', lat: 23.7937, lng: 90.4066,
             days: 'শনি - বৃহস্পতি', hours: 'সকাল ৯:০০ - দুপুর ২:০০',
             vaccinators: [
@@ -1596,7 +1118,7 @@ async function saveCenterToCloud(centerObj) {
           },
           {
             id: 'c4', zone: 'জোন ৪', ward: 'ওয়ার্ড ১৪', thana: 'কাফরুল ও মিরপুর মডেল থানা',
-            name: 'মিরপুর-১০ / কাফরুল স্থায়ী ইপিআই রুম', type: 'স্থায়ী - ওয়ার্ড ইপিআই রুম',
+            name: 'মিরপুর-১০ / কাফরুল স্থায়ী ইপিআই রুম', type: 'স্থায়ী-ওয়ার্ড ইপিআই রুম',
             address: 'শেওড়াপাড়া-মিরপুর ১০ লিংক রোড, কাফরুল', lat: 23.8042, lng: 90.3712,
             days: 'শনি - বৃহস্পতি', hours: 'সকাল ৯:০০ - দুপুর ২:০০',
             vaccinators: [
@@ -1608,7 +1130,7 @@ async function saveCenterToCloud(centerObj) {
           },
           {
             id: 'c5', zone: 'জোন ৫', ward: 'ওয়ার্ড ৩১', thana: 'মোহাম্মদপুর থানা',
-            name: 'মোহাম্মদপুর টাউন হল স্থায়ী ইপিআই রুম', type: 'স্থায়ী - ওয়ার্ড ইপিআই রুম',
+            name: 'মোহাম্মদপুর টাউন হল স্থায়ী ইপিআই রুম', type: 'স্থায়ী-ওয়ার্ড ইপিআই রুম',
             address: 'আসাদ এভিনিউ, টাউন হল মার্কেট সংলগ্ন', lat: 23.7654, lng: 90.3612,
             days: 'শনি - বৃহস্পতি', hours: 'সকাল ৯:০০ - দুপুর ২:০০',
             vaccinators: [
@@ -1677,7 +1199,9 @@ async function saveCenterToCloud(centerObj) {
         settings: {
           helpline: '16106',
           whatsapp: '8801700000000',
-          waWelcome: 'আসসালামু আলাইকুম! ডিএনসিসি ইপিআই তথ্য সেবায় স্বাগতম। টিকা সংক্রান্ত যেকোনো প্রশ্ন নিচে লিখে WhatsApp-এ এডমিনের সাথে সরাসরি কথা বলুন।'
+          waWelcome: 'আসসালামু আলাইকুম! ডিএনসিসি ইপিআই তথ্য সেবায় স্বাগতম। টিকা সংক্রান্ত যেকোনো প্রশ্ন নিচে লিখে WhatsApp-এ এডমিনের সাথে সরাসরি কথা বলুন।',
+          supabaseUrl: '',
+          supabaseKey: ''
         }
       };
     }
@@ -1689,6 +1213,53 @@ async function saveCenterToCloud(centerObj) {
     let currentBannerIdx = 0;
     let bannerTimer = null;
     let uploadedBannerBase64 = '';
+    let supabaseClient = null;
+
+    function initSupabaseClient() {
+      const url = (db.settings && db.settings.supabaseUrl) ? db.settings.supabaseUrl.trim() : '';
+      const key = (db.settings && db.settings.supabaseKey) ? db.settings.supabaseKey.trim() : '';
+      const badge = document.getElementById('supabase-status-badge');
+      if (url && key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(url, key);
+          if (badge) {
+            badge.textContent = 'Supabase সংযুক্ত';
+            badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+          }
+          return supabaseClient;
+        } catch (e) {
+          console.warn('Supabase init error:', e);
+        }
+      }
+      supabaseClient = null;
+      if (badge) {
+        badge.textContent = 'লোকাল মোড (LocalStorage)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600';
+      }
+      return null;
+    }
+
+    async function syncFromSupabase() {
+      const sb = initSupabaseClient();
+      if (!sb) return showToast('আগে Supabase URL ও Anon Key সেভ করুন।', 'error');
+      try {
+        const { data: centersData, error } = await sb.from('epi_centers').select('*');
+        if (error) throw error;
+        if (centersData && centersData.length > 0) {
+          db.centers = centersData.filter(r => r.mode !== 'campaign').map(r => ({
+            id: r.id, zone: r.zone, ward: r.ward, thana: r.thana, name: r.name, type: r.type,
+            address: r.address, lat: r.lat, lng: r.lng, days: r.days, hours: r.hours,
+            vaccinators: r.vaccinators || [], supervisorName: r.supervisor_name, supervisorPhone: r.supervisor_phone,
+            ahoName: r.aho_name, ahoPhone: r.aho_phone
+          }));
+        }
+        saveData(false);
+        showToast('Supabase থেকে ডেটা লোড হয়েছে!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Supabase সিঙ্ক ব্যর্থ হয়েছে (লোকাল ডেটা সক্রিয়)।', 'error');
+      }
+    }
 
     function loadData() {
       try {
@@ -1699,19 +1270,25 @@ async function saveCenterToCloud(centerObj) {
           if (!parsed.users.find(u => u.mobile === '01711000000')) {
             parsed.users.push({ id: 'u_seed_1', name: 'নাগরিক ব্যবহারকারী', mobile: '01711000000', ward: 'ওয়ার্ড ১৪', pass: '123456' });
           }
+          if (!parsed.settings) parsed.settings = getDefaultData().settings;
           return parsed;
         }
       } catch (e) {}
       const def = getDefaultData();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(def)); } catch (e) {}
       return def;
     }
 
-    function saveData() {
+    function saveData(pushCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       } catch (e) {
         showToast('স্টোরেজ পূর্ণ! অনুগ্রহ করে ছোট ছবি ব্যবহার করুন।', 'error');
+      }
+      if (pushCloud && supabaseClient) {
+        try {
+          supabaseClient.from('app_settings').upsert({ key: 'portal_backup', value: db }).then(() => {});
+        } catch (err) {}
       }
       refreshAll();
     }
@@ -1726,6 +1303,7 @@ async function saveCenterToCloud(centerObj) {
 
     function showToast(msg, type = 'success') {
       const c = document.getElementById('toast-container');
+      if (!c) return;
       const el = document.createElement('div');
       const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-[#006a4e]';
       el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-white text-xs sm:text-sm font-semibold animate-slide-up ${bg}`;
@@ -1749,46 +1327,12 @@ async function saveCenterToCloud(centerObj) {
 
     function closeModal(id) {
       const m = document.getElementById(id);
+      if (!m) return;
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    function copyCodeBlock(id) {
-      const text = document.getElementById(id).textContent;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('কোড ক্লিপবোর্ডে কপি হয়েছে!', 'success');
-    }
-
-    function updateGuideProgress() {
-      const boxes = document.querySelectorAll('.guide-step-cb');
-      const checked = Array.from(boxes).filter(b => b.checked).length;
-      const total = boxes.length || 7;
-      const pct = Math.round((checked / total) * 100);
-      const txtEl = document.getElementById('guide-progress-text');
-      const barEl = document.getElementById('guide-progress-bar');
-      if (txtEl) txtEl.textContent = `${toBn(checked)} / ${toBn(total)} ধাপ সম্পন্ন`;
-      if (barEl) barEl.style.width = `${pct}%`;
-    }
-
-    function switchTopMode(mode) {
-      const isApp = mode === 'app';
-      document.getElementById('mode-app').classList.toggle('hidden', !isApp);
-      document.getElementById('mode-guide').classList.toggle('hidden', isApp);
-      document.getElementById('top-btn-app').className = isApp
-        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-[#006a4e] text-white shadow-xs transition flex items-center gap-1'
-        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
-      document.getElementById('top-btn-guide').className = !isApp
-        ? 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-[#006a4e] text-white shadow-xs transition flex items-center gap-1'
-        : 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
-      lucide.createIcons();
-    }
-
     // =========================================================
-    // UNIFIED AUTHENTICATION (लগইন & রেজিস্ট্রেশন ONLY)
+    // SAFE SCREEN TRANSITION & AUTHENTICATION (BUG-FREE)
     // =========================================================
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
@@ -1800,13 +1344,17 @@ async function saveCenterToCloud(centerObj) {
 
     function handleUnifiedLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('login-identifier').value.trim();
-      const pass = document.getElementById('login-password').value;
+      const idEl = document.getElementById('login-identifier');
+      const passEl = document.getElementById('login-password');
+      const id = idEl ? idEl.value.trim() : '';
+      const pass = passEl ? passEl.value : '';
 
       // Admin login check
       if (id.toLowerCase() === 'admin' && pass === 'dncc1234') {
-        showToast('এডমিন হিসেবে লগইন সফল হয়েছে!', 'success');
+        const adminSession = { role: 'admin', name: 'এডমিন', mobile: 'admin' };
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify(adminSession)); } catch (err) {}
         enterAdmin();
+        showToast('এডমিন ড্যাশবোর্ডে স্বাগতম!', 'success');
         return;
       }
 
@@ -1815,23 +1363,29 @@ async function saveCenterToCloud(centerObj) {
       if (!u) {
         return showToast('মোবাইল নাম্বার/ইউজার আইডি বা পাসওয়ার্ড সঠিক নয়।', 'error');
       }
-      showToast(`স্বাগতম, ${u.name}!`, 'success');
+      const pubSession = { role: 'public', ...u };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(pubSession)); } catch (err) {}
       enterPublic(u);
+      showToast(`স্বাগতম, ${u.name}!`, 'success');
     }
 
     function handlePublicRegister(e) {
       e.preventDefault();
       const name = document.getElementById('reg-name').value.trim();
       const mobile = document.getElementById('reg-mobile').value.trim();
-      const ward = document.getElementById('reg-ward').value;
+      const ward = document.getElementById('reg-ward').value || 'ওয়ার্ড ১';
       const pass = document.getElementById('reg-password').value;
       if (!/^01[3-9]\d{8}$/.test(mobile)) return showToast('সঠিক ১১ ডিজিটের মোবাইল নাম্বার দিন।', 'error');
       if (db.users.find(u => u.mobile === mobile)) return showToast('এই নাম্বারে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।', 'error');
+
       const u = { id: 'u_' + Date.now(), name, mobile, ward, pass };
       db.users.push(u);
       saveData();
-      showToast('রেজিস্ট্রেশন সফল হয়েছে!', 'success');
+
+      const pubSession = { role: 'public', ...u };
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(pubSession)); } catch (err) {}
       enterPublic(u);
+      showToast('রেজিস্ট্রেশন সফল হয়েছে!', 'success');
     }
 
     function switchToPublicPreview() {
@@ -1840,37 +1394,76 @@ async function saveCenterToCloud(centerObj) {
 
     function enterPublic(u) {
       currentUser = { role: 'public', ...u };
-      switchTopMode('app');
-      document.getElementById('pub-user-name').textContent = u.name;
-      document.getElementById('pub-user-mobile').textContent = u.mobile;
-      document.getElementById('auth-view').classList.add('hidden');
-      document.getElementById('admin-view').classList.add('hidden');
-      document.getElementById('public-view').classList.remove('hidden');
-      document.getElementById('public-view').classList.add('flex');
-      document.getElementById('global-logout-btn').classList.remove('hidden');
-      document.getElementById('global-logout-btn').classList.add('flex');
-      refreshAll();
+      const authEl = document.getElementById('authScreen');
+      const admEl = document.getElementById('adminDashboard');
+      const pubEl = document.getElementById('publicDashboard');
+      const nameEl = document.getElementById('pub-user-name');
+      const mobEl = document.getElementById('pub-user-mobile');
+
+      if (nameEl) nameEl.textContent = u.name || 'নাগরিক ব্যবহারকারী';
+      if (mobEl) mobEl.textContent = u.mobile || '';
+      if (authEl) authEl.classList.add('hidden');
+      if (admEl) { admEl.classList.add('hidden'); admEl.classList.remove('flex'); }
+      if (pubEl) { pubEl.classList.remove('hidden'); pubEl.classList.add('flex'); }
+
+      try {
+        refreshAll();
+      } catch (err) {
+        console.error('Public dashboard render error:', err);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function enterAdmin() {
       currentUser = { role: 'admin', name: 'এডমিন' };
-      switchTopMode('app');
-      document.getElementById('auth-view').classList.add('hidden');
-      document.getElementById('public-view').classList.add('hidden');
-      document.getElementById('admin-view').classList.remove('hidden');
-      document.getElementById('admin-view').classList.add('flex');
-      document.getElementById('global-logout-btn').classList.remove('hidden');
-      document.getElementById('global-logout-btn').classList.add('flex');
-      refreshAll();
+      const authEl = document.getElementById('authScreen');
+      const pubEl = document.getElementById('publicDashboard');
+      const admEl = document.getElementById('adminDashboard');
+
+      if (authEl) authEl.classList.add('hidden');
+      if (pubEl) { pubEl.classList.add('hidden'); pubEl.classList.remove('flex'); }
+      if (admEl) { admEl.classList.remove('hidden'); admEl.classList.add('flex'); }
+
+      try {
+        refreshAll();
+      } catch (err) {
+        console.error('Admin dashboard render error:', err);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function logout() {
+    function logoutUser() {
       currentUser = null;
-      document.getElementById('public-view').classList.add('hidden');
-      document.getElementById('admin-view').classList.add('hidden');
-      document.getElementById('auth-view').classList.remove('hidden');
-      document.getElementById('global-logout-btn').classList.add('hidden');
-      showToast('লগআউট হয়েছে।', 'info');
+      try { localStorage.removeItem(SESSION_KEY); } catch (err) {}
+
+      const authEl = document.getElementById('authScreen');
+      const pubEl = document.getElementById('publicDashboard');
+      const admEl = document.getElementById('adminDashboard');
+      const idEl = document.getElementById('login-identifier');
+      const passEl = document.getElementById('login-password');
+
+      if (pubEl) { pubEl.classList.add('hidden'); pubEl.classList.remove('flex'); }
+      if (admEl) { admEl.classList.add('hidden'); admEl.classList.remove('flex'); }
+      if (authEl) authEl.classList.remove('hidden');
+
+      if (idEl) idEl.value = '';
+      if (passEl) passEl.value = '';
+
+      showToast('সফলভাবে লগআউট হয়েছে', 'info');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return;
+        const sess = JSON.parse(raw);
+        if (sess && sess.role === 'admin') {
+          enterAdmin();
+        } else if (sess && sess.role === 'public') {
+          enterPublic(sess);
+        }
+      } catch (e) {}
     }
 
     // =========================================================
@@ -1900,7 +1493,7 @@ async function saveCenterToCloud(centerObj) {
 
       const regWardEl = document.getElementById('reg-ward');
       if (regWardEl) {
-        regWardEl.innerHTML = wardNums.map(num => {
+        regWardEl.innerHTML = `<option value="">ওয়ার্ড নির্বাচন করুন...</option>` + wardNums.map(num => {
           const info = DNCC_WARD_MAP[num];
           return `<option value="${formatWardLabel(num)}">${formatWardLabel(num)} — ${info.thana}</option>`;
         }).join('');
@@ -1943,6 +1536,7 @@ async function saveCenterToCloud(centerObj) {
     function renderPublicBanners() {
       const active = db.banners.filter(b => b.active);
       const sec = document.getElementById('public-banner-section');
+      if (!sec) return;
       if (!active.length) { sec.classList.add('hidden'); return; }
       sec.classList.remove('hidden');
       if (currentBannerIdx >= active.length) currentBannerIdx = 0;
@@ -1958,7 +1552,7 @@ async function saveCenterToCloud(centerObj) {
             <div class="pt-1 flex flex-wrap items-center gap-2">
               <a href="${b.ctaLink || 'https://vaxepi.gov.bd/'}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
                 class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-md transition">
-                <i data-lucide="external-link" class="w-4 h-4"></i> ${b.ctaText || 'VaxEPI রেজিস্ট্রেশন করুন'}
+                <i class="fa-solid fa-up-right-from-square"></i> ${b.ctaText || 'VaxEPI রেজিস্ট্রেশন করুন'}
               </a>
               <span class="text-[11px] text-slate-300 hidden sm:inline">বড় করে দেখতে ক্লিক করুন</span>
             </div>
@@ -1968,7 +1562,6 @@ async function saveCenterToCloud(centerObj) {
       document.getElementById('banner-dots').innerHTML = active.map((_, i) => `
         <button onclick="goToBanner(${i})" class="h-2 rounded-full transition-all ${i === currentBannerIdx ? 'w-6 bg-white' : 'w-2 bg-white/50'}"></button>
       `).join('');
-      lucide.createIcons();
 
       clearInterval(bannerTimer);
       if (active.length > 1) {
@@ -2003,19 +1596,21 @@ async function saveCenterToCloud(centerObj) {
     }
 
     // =========================================================
-    // PUBLIC CENTERS (WITH ALL OFFICIALS' NAME, DESIGNATION & CALL)
+    // PUBLIC CENTERS
     // =========================================================
     function switchPublicTab(tab) {
-      ['centers', 'calculator', 'campaigns'].forEach(t => document.getElementById(`pub-tab-${t}`).classList.toggle('hidden', t !== tab));
+      ['centers', 'calculator', 'campaigns'].forEach(t => {
+        const el = document.getElementById(`pub-tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
       document.querySelectorAll('.pub-nav-btn').forEach(btn => {
         const active = btn.dataset.pubTab === tab;
         if (btn.closest('nav.md\\:hidden')) {
           btn.className = active ? 'pub-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[#006a4e] font-bold' : 'pub-nav-btn flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-slate-500 font-medium';
         } else {
-          btn.className = active ? 'pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#006a4e] text-white transition flex items-center gap-2' : 'pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2';
+          btn.className = active ? 'pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold bg-[#006a4e] text-white transition flex items-center gap-2' : 'pub-nav-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200/70 transition flex items-center gap-2';
         }
       });
-      lucide.createIcons();
     }
 
     function requestUserGPS() {
@@ -2080,7 +1675,7 @@ async function saveCenterToCloud(centerObj) {
             <p class="text-xs font-bold text-slate-900 truncate">${v.name || 'দায়িত্বপ্রাপ্ত ভ্যাক্সিনেটর'}</p>
             <p class="text-[11px] text-slate-600 font-medium">${v.phone || '—'}</p>
           </div>
-          ${v.phone ? `<a href="tel:${v.phone}" class="px-2.5 py-1.5 rounded-lg bg-[#006a4e] hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i data-lucide="phone" class="w-3 h-3"></i> কল</a>` : ''}
+          ${v.phone ? `<a href="tel:${v.phone}" class="px-2.5 py-1.5 rounded-lg bg-[#006a4e] hover:bg-emerald-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i class="fa-solid fa-phone"></i> কল</a>` : ''}
         </div>
       `).join('');
 
@@ -2091,7 +1686,7 @@ async function saveCenterToCloud(centerObj) {
             <p class="text-xs font-bold text-slate-900 truncate">${c.supervisorName || 'ইপিআই সুপারভাইজার'}</p>
             <p class="text-[11px] text-slate-600 font-medium">${c.supervisorPhone || '—'}</p>
           </div>
-          ${c.supervisorPhone ? `<a href="tel:${c.supervisorPhone}" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i data-lucide="phone" class="w-3 h-3"></i> কল</a>` : ''}
+          ${c.supervisorPhone ? `<a href="tel:${c.supervisorPhone}" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i class="fa-solid fa-phone"></i> কল</a>` : ''}
         </div>
       ` : '';
 
@@ -2102,7 +1697,7 @@ async function saveCenterToCloud(centerObj) {
             <p class="text-xs font-bold text-slate-900 truncate">${c.ahoName || 'সহকারী স্বাস্থ্য কর্মকর্তা'}</p>
             <p class="text-[11px] text-slate-600 font-medium">${c.ahoPhone || '—'}</p>
           </div>
-          ${c.ahoPhone ? `<a href="tel:${c.ahoPhone}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i data-lucide="phone" class="w-3 h-3"></i> কল</a>` : ''}
+          ${c.ahoPhone ? `<a href="tel:${c.ahoPhone}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold flex items-center gap-1 shrink-0"><i class="fa-solid fa-phone"></i> কল</a>` : ''}
         </div>
       ` : '';
 
@@ -2117,15 +1712,15 @@ async function saveCenterToCloud(centerObj) {
               <h3 class="font-bold text-slate-900 text-base">${c.name}</h3>
               <p class="text-xs font-bold text-[#006a4e]">${c.zone} • ${c.ward} • ${c.thana || '—'}</p>
             </div>
-            <p class="text-xs text-slate-600 flex items-start gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-slate-400 shrink-0"></i><span>${c.address}</span></p>
+            <p class="text-xs text-slate-600 flex items-start gap-1.5"><i class="fa-solid fa-location-dot text-slate-400 mt-0.5 shrink-0"></i><span>${c.address}</span></p>
             <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2.5 text-xs border border-slate-100">
               <div><span class="text-[10px] text-slate-400 block">কেন্দ্র চলার দিন</span><strong class="text-slate-700">${c.days}</strong></div>
               <div><span class="text-[10px] text-slate-400 block">খোলা থাকার সময়</span><strong class="text-slate-700">${c.hours}</strong></div>
             </div>
 
-            <!-- Personnel Directory (Name, Designation & Mobile with Direct Call) -->
+            <!-- Personnel Directory -->
             <div class="space-y-1.5 pt-1">
-              <p class="text-[11px] font-bold text-slate-500 flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5"></i> দায়িত্বপ্রাপ্ত কর্মকর্তাবৃন্দ:</p>
+              <p class="text-[11px] font-bold text-slate-500 flex items-center gap-1"><i class="fa-solid fa-users"></i> দায়িত্বপ্রাপ্ত কর্মকর্তাবৃন্দ:</p>
               ${vacRows}
               ${supRow}
               ${ahoRow}
@@ -2135,7 +1730,7 @@ async function saveCenterToCloud(centerObj) {
           <div class="pt-2 border-t border-slate-100">
             <a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}" target="_blank" rel="noopener noreferrer"
               class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="map" class="w-3.5 h-3.5"></i> গুগল ম্যাপে দিকনির্দেশনা দেখুন
+              <i class="fa-solid fa-diamond-turn-right"></i> গুগল ম্যাপে দিকনির্দেশনা দেখুন
             </a>
           </div>
         </div>
@@ -2163,9 +1758,10 @@ async function saveCenterToCloud(centerObj) {
       });
       if (userLocation) list.sort((a, b) => (a._dist ?? 9999) - (b._dist ?? 9999));
 
-      document.getElementById('pub-centers-count').textContent = `মোট ${toBn(list.length)}টি কেন্দ্র`;
-      document.getElementById('pub-centers-grid').innerHTML = list.length ? list.map(buildCenterCard).join('') : '<div class="md:col-span-2 bg-white rounded-2xl p-8 text-center text-slate-500 border">এই ফিল্টারে কোনো কেন্দ্র পাওয়া যায়নি।</div>';
-      lucide.createIcons();
+      const countEl = document.getElementById('pub-centers-count');
+      const gridEl = document.getElementById('pub-centers-grid');
+      if (countEl) countEl.textContent = `মোট ${toBn(list.length)}টি কেন্দ্র`;
+      if (gridEl) gridEl.innerHTML = list.length ? list.map(buildCenterCard).join('') : '<div class="md:col-span-2 bg-white rounded-2xl p-8 text-center text-slate-500 border">এই ফিল্টারে কোনো কেন্দ্র পাওয়া যায়নি।</div>';
     }
 
     function calculateVaccines(e) {
@@ -2207,14 +1803,18 @@ async function saveCenterToCloud(centerObj) {
     function renderVaccineReferenceTable() {
       const cat = document.getElementById('ref-category-filter')?.value || 'all';
       const list = db.vaccines.filter(v => cat === 'all' || v.category === cat);
-      document.getElementById('vaccine-ref-tbody').innerHTML = list.map(v => `
+      const tbody = document.getElementById('vaccine-ref-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map(v => `
         <tr><td class="py-2.5 px-3 font-bold text-slate-900">${v.name}</td><td class="py-2.5 px-3 text-xs"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-[#006a4e] font-bold">${v.category}</span></td><td class="py-2.5 px-3 text-xs">${v.schedule}</td><td class="py-2.5 px-3 text-xs text-slate-600">${v.instructions}</td></tr>
       `).join('');
     }
 
     function renderPublicCampaigns() {
       const active = db.campaigns.filter(c => c.active);
-      document.getElementById('pub-campaigns-list').innerHTML = active.length ? active.map(cmp => {
+      const container = document.getElementById('pub-campaigns-list');
+      if (!container) return;
+      container.innerHTML = active.length ? active.map(cmp => {
         const centers = db.campaignCenters.filter(cc => cc.campaignId === cmp.id).map(c => {
           const copy = { ...c };
           if (userLocation && c.lat && c.lng) copy._dist = haversineKm(userLocation.lat, userLocation.lng, Number(c.lat), Number(c.lng));
@@ -2231,7 +1831,7 @@ async function saveCenterToCloud(centerObj) {
               </div>
               <a href="${cmp.vaxepiUrl || 'https://vaxepi.gov.bd/'}" target="_blank" rel="noopener noreferrer"
                 class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 self-start sm:self-center shadow-sm">
-                <i data-lucide="external-link" class="w-4 h-4"></i> VaxEPI রেজিস্ট্রেশন
+                <i class="fa-solid fa-up-right-from-square"></i> VaxEPI-তে রেজিস্ট্রেশন করুন
               </a>
             </div>
             <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2240,7 +1840,19 @@ async function saveCenterToCloud(centerObj) {
           </div>
         `;
       }).join('') : '<div class="bg-white rounded-2xl p-8 text-center text-slate-500 border">বর্তমানে কোনো বিশেষ ক্যাম্পেইন নেই।</div>';
-      lucide.createIcons();
+    }
+
+    function renderPublicFaqs() {
+      const q = (document.getElementById('faq-search-input')?.value || '').toLowerCase();
+      const list = db.faqs.filter(f => !q || `${f.q} ${f.a}`.toLowerCase().includes(q));
+      const el = document.getElementById('pub-faq-list');
+      if (!el) return;
+      el.innerHTML = list.length ? list.map(f => `
+        <details class="bg-slate-50 rounded-xl border border-slate-200 p-3">
+          <summary class="font-bold text-xs text-slate-800 cursor-pointer">${f.q}</summary>
+          <p class="text-xs text-slate-600 mt-1.5 pt-1.5 border-t border-slate-200">${f.a}</p>
+        </details>
+      `).join('') : '<p class="text-xs text-slate-400 text-center py-4">কোনো প্রশ্ন পাওয়া যায়নি।</p>';
     }
 
     function toggleHelpDrawer() {
@@ -2272,11 +1884,10 @@ async function saveCenterToCloud(centerObj) {
         <input type="text" placeholder="ভ্যাক্সিনেটরের নাম" value="${name}" class="vac-name sm:col-span-6 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none" />
         <input type="tel" placeholder="মোবাইল নাম্বার (017...)" value="${phone}" class="vac-phone sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs outline-none" />
         <button type="button" onclick="this.closest('.vac-row').remove()" class="sm:col-span-1 p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center" title="মুছুন">
-          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <i class="fa-solid fa-xmark"></i>
         </button>
       `;
       container.appendChild(row);
-      lucide.createIcons();
     }
 
     function openCenterModal(id, mode = 'annual', campaignId = '') {
@@ -2292,7 +1903,7 @@ async function saveCenterToCloud(centerObj) {
       document.getElementById('cf-thana').value = item?.thana || (wardMeta ? wardMeta.thana : '');
 
       document.getElementById('cf-name').value = item?.name || '';
-      document.getElementById('cf-type').value = item?.type || 'স্থায়ী - ওয়ার্ড ইপিআই রুম';
+      document.getElementById('cf-type').value = item?.type || 'স্থায়ী-ওয়ার্ড ইপিআই রুম';
       document.getElementById('cf-address').value = item?.address || '';
       document.getElementById('cf-lat').value = item?.lat || 23.8069;
       document.getElementById('cf-lng').value = item?.lng || 90.3687;
@@ -2348,6 +1959,18 @@ async function saveCenterToCloud(centerObj) {
       };
       const idx = arr.findIndex(x => x.id === id);
       if (idx >= 0) arr[idx] = obj; else arr.unshift(obj);
+
+      if (supabaseClient) {
+        try {
+          supabaseClient.from('epi_centers').upsert({
+            mode, zone: obj.zone, ward: obj.ward, thana: obj.thana, name: obj.name, type: obj.type,
+            address: obj.address, lat: obj.lat, lng: obj.lng, days: obj.days, hours: obj.hours,
+            vaccinators: obj.vaccinators, supervisor_name: obj.supervisorName, supervisor_phone: obj.supervisorPhone,
+            aho_name: obj.ahoName, aho_phone: obj.ahoPhone
+          }).then(() => {});
+        } catch (err) {}
+      }
+
       saveData(); closeModal('modal-center'); showToast('টিকাকেন্দ্র সফলভাবে সেভ হয়েছে!', 'success');
     }
 
@@ -2451,12 +2074,14 @@ async function saveCenterToCloud(centerObj) {
     // ADMIN: BANNER, CAMPAIGN, VACCINE, SETTINGS RENDERERS
     // =========================================================
     function switchAdminTab(tab) {
-      ['microplan', 'banners', 'campaigns', 'vaccines', 'settings'].forEach(t => document.getElementById(`adm-tab-${t}`).classList.toggle('hidden', t !== tab));
+      ['microplan', 'banners', 'campaigns', 'vaccines', 'settings'].forEach(t => {
+        const el = document.getElementById(`adm-tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
       document.querySelectorAll('.adm-nav-btn').forEach(btn => {
         const act = btn.dataset.admTab === tab;
         btn.className = act ? 'adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#006a4e] text-white shadow-xs flex items-center gap-1.5' : 'adm-nav-btn shrink-0 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 flex items-center gap-1.5';
       });
-      lucide.createIcons();
     }
 
     function handleBannerImageUpload(e) {
@@ -2542,7 +2167,9 @@ async function saveCenterToCloud(centerObj) {
     }
 
     function renderAdminBanners() {
-      document.getElementById('adm-banners-list').innerHTML = db.banners.map(b => `
+      const el = document.getElementById('adm-banners-list');
+      if (!el) return;
+      el.innerHTML = db.banners.map(b => `
         <div class="rounded-2xl border border-slate-200 overflow-hidden flex flex-col justify-between">
           <div class="relative h-32 bg-slate-900">
             <img src="${b.image}" class="w-full h-full object-cover opacity-80" />
@@ -2554,8 +2181,8 @@ async function saveCenterToCloud(centerObj) {
             <div class="flex items-center justify-between pt-2 border-t border-slate-100">
               <button onclick="toggleBannerActive('${b.id}')" class="text-xs font-bold text-[#006a4e] hover:underline">${b.active ? 'নিষ্ক্রিয় করুন' : 'সক্রিয় করুন'}</button>
               <div class="flex gap-1.5">
-                <button onclick="editBanner('${b.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button onclick="deleteBanner('${b.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="editBanner('${b.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-700"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="deleteBanner('${b.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
               </div>
             </div>
           </div>
@@ -2656,11 +2283,15 @@ async function saveCenterToCloud(centerObj) {
       saveData(); showToast('FAQ মুছে ফেলা হয়েছে।', 'info');
     }
 
-    function saveWhatsAppSetting() {
+    function saveAllSettings() {
       db.settings.helpline = document.getElementById('setting-helpline').value.trim() || '16106';
       db.settings.whatsapp = document.getElementById('setting-whatsapp').value.trim() || '8801700000000';
       db.settings.waWelcome = document.getElementById('setting-wa-welcome').value.trim();
-      saveData(); showToast('হেল্পলাইন ও সেটিংস সেভ হয়েছে!', 'success');
+      db.settings.supabaseUrl = document.getElementById('setting-sb-url').value.trim();
+      db.settings.supabaseKey = document.getElementById('setting-sb-key').value.trim();
+      initSupabaseClient();
+      saveData();
+      showToast('সেটিংস সেভ হয়েছে!', 'success');
     }
 
     async function resetAllDefaultData() {
@@ -2673,7 +2304,9 @@ async function saveCenterToCloud(centerObj) {
     function renderAdminCenters() {
       const q = (document.getElementById('adm-center-search')?.value || '').toLowerCase();
       const list = db.centers.filter(c => !q || `${c.name} ${c.zone} ${c.ward} ${c.thana}`.toLowerCase().includes(q));
-      document.getElementById('adm-centers-tbody').innerHTML = list.map(c => {
+      const tbody = document.getElementById('adm-centers-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map(c => {
         const vacs = getVaccinatorsList(c).map(v => `${v.name} (${v.phone})`).join(', ') || '—';
         return `
           <tr class="hover:bg-slate-50">
@@ -2686,8 +2319,8 @@ async function saveCenterToCloud(centerObj) {
             </td>
             <td class="py-2.5 px-3 text-xs">${c.days}<br/><span class="text-slate-400">${c.hours}</span></td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap">
-              <button onclick="openCenterModal('${c.id}','annual')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              <button onclick="deleteCenter('${c.id}','annual')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              <button onclick="openCenterModal('${c.id}','annual')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 mr-1"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button onclick="deleteCenter('${c.id}','annual')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
             </td>
           </tr>
         `;
@@ -2695,7 +2328,9 @@ async function saveCenterToCloud(centerObj) {
     }
 
     function renderAdminCampaigns() {
-      document.getElementById('adm-campaigns-list').innerHTML = db.campaigns.map(cmp => {
+      const container = document.getElementById('adm-campaigns-list');
+      if (!container) return;
+      container.innerHTML = db.campaigns.map(cmp => {
         const centers = db.campaignCenters.filter(c => c.campaignId === cmp.id);
         return `
           <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
@@ -2708,12 +2343,12 @@ async function saveCenterToCloud(centerObj) {
               <div class="flex flex-wrap gap-1.5">
                 <button onclick="openCenterModal(null,'campaign','${cmp.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-[#006a4e] text-xs font-bold">+ বুথ যোগ</button>
                 <label class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">CSV আপলোড<input type="file" accept=".csv" onchange="handleCSVUpload(event,'campaign','${cmp.id}')" class="hidden" /></label>
-                <button onclick="openCampaignModal('${cmp.id}')" class="p-1.5 rounded-lg bg-slate-100"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button onclick="deleteCampaign('${cmp.id}')" class="p-1.5 rounded-lg bg-slate-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                <button onclick="openCampaignModal('${cmp.id}')" class="p-1.5 rounded-lg bg-slate-100"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="deleteCampaign('${cmp.id}')" class="p-1.5 rounded-lg bg-slate-100 text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
               </div>
             </div>
             <div class="space-y-1.5 pt-2 border-t border-slate-100">
-              ${centers.map(c => `<div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl text-xs"><span><strong>${c.name}</strong> (${c.ward} — ${c.zone})</span><div class="flex gap-1"><button onclick="openCenterModal('${c.id}','campaign','${cmp.id}')" class="text-slate-600"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button><button onclick="deleteCenter('${c.id}','campaign')" class="text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div>`).join('') || '<p class="text-xs text-slate-400">কোনো বুথ নেই।</p>'}
+              ${centers.map(c => `<div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl text-xs"><span><strong>${c.name}</strong> (${c.ward} — ${c.zone})</span><div class="flex gap-1"><button onclick="openCenterModal('${c.id}','campaign','${cmp.id}')" class="text-slate-600"><i class="fa-solid fa-pen"></i></button><button onclick="deleteCenter('${c.id}','campaign')" class="text-rose-600"><i class="fa-solid fa-trash"></i></button></div></div>`).join('') || '<p class="text-xs text-slate-400">কোনো বুথ নেই।</p>'}
             </div>
           </div>
         `;
@@ -2721,22 +2356,23 @@ async function saveCenterToCloud(centerObj) {
     }
 
     function renderAdminVaccines() {
-      document.getElementById('adm-vaccines-tbody').innerHTML = db.vaccines.map(v => `
+      const tbody = document.getElementById('adm-vaccines-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = db.vaccines.map(v => `
         <tr>
           <td class="py-2.5 px-3 font-bold">${v.name}</td>
           <td class="py-2.5 px-3 text-xs">${v.category} (${v.gender})</td>
           <td class="py-2.5 px-3 text-xs">${toBn(v.minMonths)} - ${toBn(v.maxMonths)} মাস</td>
           <td class="py-2.5 px-3 text-xs">${v.schedule}</td>
           <td class="py-2.5 px-3 text-right whitespace-nowrap">
-            <button onclick="openVaccineModal('${v.id}')" class="p-1.5 rounded-lg bg-slate-100 mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deleteVaccine('${v.id}')" class="p-1.5 rounded-lg bg-slate-100 text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            <button onclick="openVaccineModal('${v.id}')" class="p-1.5 rounded-lg bg-slate-100 mr-1"><i class="fa-solid fa-pen text-xs"></i></button>
+            <button onclick="deleteVaccine('${v.id}')" class="p-1.5 rounded-lg bg-slate-100 text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
           </td>
         </tr>
       `).join('');
     }
 
     function refreshAll() {
-      // Populate Public Filters (Zones 1-10, Wards 1-54, Thanas)
       const zones = ['জোন ১','জোন ২','জোন ৩','জোন ৪','জোন ৫','জোন ৬','জোন ৭','জোন ৮','জোন ৯','জোন ১০'];
       const wardNums = Object.keys(DNCC_WARD_MAP).map(Number).sort((a, b) => a - b);
       const thanas = [...new Set(Object.values(DNCC_WARD_MAP).map(x => x.thana))].sort();
@@ -2754,38 +2390,51 @@ async function saveCenterToCloud(centerObj) {
       // Helpline sync ONLY in Footer
       const hl = db.settings.helpline || '16106';
       const hlBn = toBn(hl);
-      document.getElementById('footer-helpline-link').href = `tel:${hl}`;
-      document.getElementById('footer-helpline-text').textContent = hlBn;
+      const hlLink = document.getElementById('footer-helpline-link');
+      const hlText = document.getElementById('footer-helpline-text');
+      if (hlLink) hlLink.href = `tel:${hl}`;
+      if (hlText) hlText.textContent = hlBn;
 
       // KPIs
-      document.getElementById('kpi-centers').textContent = toBn(db.centers.length);
-      document.getElementById('kpi-campaigns').textContent = toBn(db.campaigns.filter(c => c.active).length);
-      document.getElementById('kpi-banners').textContent = toBn(db.banners.filter(b => b.active).length);
-      document.getElementById('kpi-vaccines').textContent = toBn(db.vaccines.length);
-      document.getElementById('kpi-users').textContent = toBn(db.users.length);
+      const kpiCenters = document.getElementById('kpi-centers');
+      const kpiCampaigns = document.getElementById('kpi-campaigns');
+      const kpiBanners = document.getElementById('kpi-banners');
+      const kpiVaccines = document.getElementById('kpi-vaccines');
+      const kpiUsers = document.getElementById('kpi-users');
+      if (kpiCenters) kpiCenters.textContent = toBn(db.centers.length);
+      if (kpiCampaigns) kpiCampaigns.textContent = toBn(db.campaigns.filter(c => c.active).length);
+      if (kpiBanners) kpiBanners.textContent = toBn(db.banners.filter(b => b.active).length);
+      if (kpiVaccines) kpiVaccines.textContent = toBn(db.vaccines.length);
+      if (kpiUsers) kpiUsers.textContent = toBn(db.users.length);
 
       // Settings & FAQs
-      document.getElementById('setting-helpline').value = hl;
-      document.getElementById('setting-whatsapp').value = db.settings.whatsapp || '';
-      document.getElementById('setting-wa-welcome').value = db.settings.waWelcome || '';
-      document.getElementById('wa-welcome-preview').textContent = db.settings.waWelcome || '';
+      const setHl = document.getElementById('setting-helpline');
+      const setWa = document.getElementById('setting-whatsapp');
+      const setWaWel = document.getElementById('setting-wa-welcome');
+      const setSbUrl = document.getElementById('setting-sb-url');
+      const setSbKey = document.getElementById('setting-sb-key');
+      const waPrev = document.getElementById('wa-welcome-preview');
+      if (setHl) setHl.value = hl;
+      if (setWa) setWa.value = db.settings.whatsapp || '';
+      if (setWaWel) setWaWel.value = db.settings.waWelcome || '';
+      if (setSbUrl) setSbUrl.value = db.settings.supabaseUrl || '';
+      if (setSbKey) setSbKey.value = db.settings.supabaseKey || '';
+      if (waPrev) waPrev.textContent = db.settings.waWelcome || '';
 
-      document.getElementById('pub-faq-list').innerHTML = db.faqs.map(f => `
-        <details class="bg-slate-50 rounded-xl border border-slate-200 p-3">
-          <summary class="font-bold text-xs text-slate-800 cursor-pointer">${f.q}</summary>
-          <p class="text-xs text-slate-600 mt-1.5 pt-1.5 border-t border-slate-200">${f.a}</p>
-        </details>
-      `).join('');
+      renderPublicFaqs();
 
-      document.getElementById('adm-faq-list').innerHTML = db.faqs.map(f => `
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between gap-2">
-          <div><p class="font-bold text-xs text-slate-900">${f.q}</p><p class="text-xs text-slate-600 mt-0.5">${f.a}</p></div>
-          <div class="flex gap-1 shrink-0">
-            <button onclick="openFaqModal('${f.id}')" class="p-1.5 rounded-lg bg-white border"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deleteFaq('${f.id}')" class="p-1.5 rounded-lg bg-white border text-rose-600"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      const admFaqList = document.getElementById('adm-faq-list');
+      if (admFaqList) {
+        admFaqList.innerHTML = db.faqs.map(f => `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between gap-2">
+            <div><p class="font-bold text-xs text-slate-900">${f.q}</p><p class="text-xs text-slate-600 mt-0.5">${f.a}</p></div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="openFaqModal('${f.id}')" class="p-1.5 rounded-lg bg-white border"><i class="fa-solid fa-pen text-xs"></i></button>
+              <button onclick="deleteFaq('${f.id}')" class="p-1.5 rounded-lg bg-white border text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
 
       renderPublicBanners();
       renderPublicCenters();
@@ -2795,12 +2444,13 @@ async function saveCenterToCloud(centerObj) {
       renderAdminCenters();
       renderAdminCampaigns();
       renderAdminVaccines();
-      lucide.createIcons();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initSupabaseClient();
       populateWardDropdowns();
       refreshAll();
+      restoreSession();
     });
   </script>
 </body>
