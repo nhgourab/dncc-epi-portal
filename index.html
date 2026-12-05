@@ -157,11 +157,11 @@
         </div>
       </div>
 
-      <!-- Official Notice / Poster Slider -->
+      <!-- 16:9 Ratio Official Notice / Poster Slider -->
       <div id="publicBannerSection" class="hidden relative bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
-        <div id="bannerSlideContainer" class="relative h-48 sm:h-64 bg-slate-900"></div>
-        <button type="button" onclick="prevBanner()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-slate-900/75 hover:bg-slate-900 text-white w-8 h-8 rounded flex items-center justify-center font-bold">‹</button>
-        <button type="button" onclick="nextBanner()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900/75 hover:bg-slate-900 text-white w-8 h-8 rounded flex items-center justify-center font-bold">›</button>
+        <div id="bannerSlideContainer" class="relative w-full aspect-video max-h-[460px] bg-slate-900"></div>
+        <button type="button" onclick="prevBanner()" class="absolute left-3 top-1/2 -translate-y-1/2 bg-slate-900/80 hover:bg-slate-900 text-white w-9 h-9 rounded flex items-center justify-center font-bold border border-slate-600">‹</button>
+        <button type="button" onclick="nextBanner()" class="absolute right-3 top-1/2 -translate-y-1/2 bg-slate-900/80 hover:bg-slate-900 text-white w-9 h-9 rounded flex items-center justify-center font-bold border border-slate-600">›</button>
       </div>
 
       <!-- Public Navigation Bar -->
@@ -173,7 +173,7 @@
           টিকা ক্যালকুলেটর ও সময়সূচি
         </button>
         <button type="button" onclick="switchPublicTab('campaigns')" id="pubTabCampaigns" class="pub-tab px-5 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap transition">
-          বিশেষ টিকাদান ক্যাম্পেইন
+          বিশেষ টিকাদান ক্যাম্পেইন (<span id="pubCampaignBadge">0</span>)
         </button>
       </div>
 
@@ -202,7 +202,10 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <select id="filterMonth" onchange="renderPublicCenters()" class="px-3 py-2 rounded border border-slate-300 text-xs sm:text-sm bg-white">
+              <option value="">সকল মাস</option>
+            </select>
             <select id="filterZone" onchange="renderPublicCenters()" class="px-3 py-2 rounded border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">সকল জোন (১ - ১০)</option>
             </select>
@@ -212,7 +215,7 @@
             <select id="filterThana" onchange="renderPublicCenters()" class="px-3 py-2 rounded border border-slate-300 text-xs sm:text-sm bg-white">
               <option value="">সকল থানা</option>
             </select>
-            <input type="text" id="filterSearch" oninput="renderPublicCenters()" placeholder="কেন্দ্রের নাম বা ঠিকানা লিখুন..."
+            <input type="text" id="filterSearch" oninput="renderPublicCenters()" placeholder="কেন্দ্রের নাম বা ঠিকানা..."
               class="px-3 py-2 rounded border border-slate-300 text-xs sm:text-sm" />
           </div>
         </div>
@@ -256,30 +259,34 @@
         </div>
       </div>
 
-      <!-- TAB 3: SPECIAL CAMPAIGNS -->
-      <div id="pubSectionCampaigns" class="hidden space-y-4">
+      <!-- TAB 3: SPECIAL CAMPAIGNS (MULTIPLE CAMPAIGNS + GUIDELINES + STEPS + MICROPLAN CENTERS) -->
+      <div id="pubSectionCampaigns" class="hidden space-y-5">
         <div class="bg-white border-l-4 border-l-rose-700 border border-slate-200 p-4 rounded-lg shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 class="font-bold text-slate-900 text-base">বিশেষ টিকাদান ক্যাম্পেইন ও অনলাইন নিবন্ধন</h3>
-            <p class="text-xs text-slate-600 mt-0.5">সরকারি VaxEPI পোর্টালে নিবন্ধন সম্পন্ন করে নির্ধারিত ক্যাম্পেইন কেন্দ্র থেকে টিকা গ্রহণ করুন</p>
+            <h3 class="font-bold text-slate-900 text-base">চলমান বিশেষ টিকাদান ক্যাম্পেইনসমূহ</h3>
+            <p class="text-xs text-slate-600 mt-0.5">প্রতিটি ক্যাম্পেইনের নির্দেশিকা, টিকা গ্রহণের ধাপ এবং নির্ধারিত কেন্দ্রের মাইক্রোপ্লান নিচে দেখুন</p>
           </div>
           <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener" class="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs rounded transition">
             VaxEPI পোর্টালে নিবন্ধন করুন
           </a>
         </div>
-        <div id="publicCampaignsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="publicCampaignsList" class="space-y-6"></div>
       </div>
     </section>
 
     <!-- ==================== 3. ADMIN DASHBOARD ==================== -->
     <section id="adminView" class="hidden max-w-6xl mx-auto px-4 py-5 space-y-5">
-      <!-- Admin Header Bar -->
-      <div class="bg-slate-900 text-white rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-3 border-b-4 border-b-emerald-600">
+      <!-- Admin Header Bar with Nur Hayat Profile -->
+      <div class="bg-slate-900 text-white rounded-lg shadow-sm p-4 flex flex-wrap items-center justify-between gap-4 border-b-4 border-b-emerald-600">
         <div class="flex items-center gap-3">
-          <img src="https://thumb.wikimedia.org/wikipedia/en/thumb/4/45/Dhaka_North_City_Corporation_Logo.svg/330px-Dhaka_North_City_Corporation_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail" alt="DNCC" class="w-10 h-10 rounded-full bg-white p-1 object-contain" />
+          <img src="https://thumb.wikimedia.org/wikipedia/en/thumb/4/45/Dhaka_North_City_Corporation_Logo.svg/330px-Dhaka_North_City_Corporation_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail" alt="DNCC" class="w-11 h-11 rounded-full bg-white p-1 object-contain" />
           <div>
-            <span class="px-2 py-0.5 bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wider rounded">প্রশাসনিক প্যানেল</span>
+            <span class="px-2 py-0.5 bg-emerald-700 text-white text-[10px] font-bold tracking-wider rounded">প্রশাসনিক নিয়ন্ত্রণ প্যানেল</span>
             <h2 class="font-bold text-base sm:text-lg mt-0.5">ডিএনসিসি ইপিআই তথ্য ব্যবস্থাপনা ড্যাশবোর্ড</h2>
+            <p class="text-xs text-emerald-300 mt-0.5">
+              এডমিন: <strong class="text-white">নুর হায়াত</strong> | পদবী: <strong class="text-white">আইটি এডমিন</strong> | মোবাইল: <a href="tel:01312768513" class="underline font-bold text-white">০১৩১২৭৬৮৫১৩</a>
+            </p>
           </div>
         </div>
         <button type="button" onclick="handleLogout()" class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded transition flex items-center gap-1.5">
@@ -293,14 +300,14 @@
         <button type="button" onclick="switchAdminTab('microplan')" id="admTabMicroplan" class="adm-tab px-4 py-3 text-xs sm:text-sm font-bold bg-emerald-800 text-white border-r border-slate-200 whitespace-nowrap">
           বার্ষিক ইপিআই মাইক্রোপ্লান
         </button>
+        <button type="button" onclick="switchAdminTab('campaigns')" id="admTabCampaigns" class="adm-tab px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 border-r border-slate-200 whitespace-nowrap">
+          বিশেষ ক্যাম্পেইন ও মাইক্রোপ্লান
+        </button>
         <button type="button" onclick="switchAdminTab('users')" id="admTabUsers" class="adm-tab px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 border-r border-slate-200 whitespace-nowrap">
           নিবন্ধিত ইউজার তালিকা (<span id="tabUserCount">0</span>)
         </button>
-        <button type="button" onclick="switchAdminTab('campaigns')" id="admTabCampaigns" class="adm-tab px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 border-r border-slate-200 whitespace-nowrap">
-          বিশেষ ক্যাম্পেইন
-        </button>
         <button type="button" onclick="switchAdminTab('banners')" id="admTabBanners" class="adm-tab px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 border-r border-slate-200 whitespace-nowrap">
-          ব্যানার ও নোটিশ
+          ব্যানার ও নোটিশ (১৬:৯)
         </button>
         <button type="button" onclick="switchAdminTab('guidelines')" id="admTabGuidelines" class="adm-tab px-4 py-3 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 border-r border-slate-200 whitespace-nowrap">
           টিকা নির্দেশিকা
@@ -310,36 +317,71 @@
         </button>
       </div>
 
-      <!-- ADMIN TAB 1: MICROPLAN -->
+      <!-- ADMIN TAB 1: ANNUAL MICROPLAN -->
       <div id="admSectionMicroplan" class="space-y-5">
         <!-- CSV Upload & Export Bar -->
         <div class="bg-white border border-slate-200 border-l-4 border-l-emerald-700 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="font-bold text-slate-900 text-sm">ওয়ার্ড ভিত্তিক CSV এক্সেল ফরমেটে মাইক্রোপ্লান আপলোড</h3>
-            <p class="text-xs text-slate-500">নমুনা CSV ফরমেট ডাউনলোড করে তথ্য পূরণ করুন এবং আপলোড করুন</p>
+            <h3 class="font-bold text-slate-900 text-sm">বার্ষিক মাইক্রোপ্লান CSV ফরমেট (মাস, বার ও তারিখসহ)</h3>
+            <p class="text-xs text-slate-500">কলাম ক্রম: Month, Weekdays, Dates, Ward, CenterName, CenterType, Address, Lat, Lng, Hours, Vaccinator1Name, Vaccinator1Phone, SupervisorName, SupervisorPhone, AHOName, AHOPhone</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="downloadCsvTemplate()" class="px-3 py-1.5 bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold rounded hover:bg-slate-200">
+            <button type="button" onclick="downloadCsvTemplate('annual')" class="px-3 py-1.5 bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold rounded hover:bg-slate-200">
               নমুনা CSV ডাউনলোড
             </button>
             <label class="px-3 py-1.5 bg-emerald-800 text-white text-xs font-bold rounded cursor-pointer hover:bg-emerald-900">
               CSV আপলোড করুন
-              <input type="file" accept=".csv" onchange="handleCsvUpload(event)" class="hidden" />
+              <input type="file" accept=".csv" onchange="handleCsvUpload(event, 'annual')" class="hidden" />
             </label>
-            <button type="button" onclick="exportAllCentersCsv()" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded hover:bg-slate-900">
+            <button type="button" onclick="exportCentersCsv(centers, 'DNCC_EPI_Annual_Microplan.csv')" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded hover:bg-slate-900">
               সকল ডেটা এক্সপোর্ট
             </button>
           </div>
         </div>
 
-        <!-- Add / Edit Microplan Form -->
+        <!-- Add / Edit Annual Microplan Form -->
         <form id="centerForm" onsubmit="saveCenter(event)" class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h3 id="centerFormTitle" class="font-bold text-slate-900 text-base">নতুন টিকাকেন্দ্রের তথ্য সংযোজন</h3>
+            <h3 id="centerFormTitle" class="font-bold text-slate-900 text-base">নতুন বার্ষিক ইপিআই মাইক্রোপ্লান সংযোজন</h3>
             <button type="button" id="cancelCenterEditBtn" onclick="resetCenterForm()" class="hidden text-xs text-red-700 font-bold underline">সম্পাদনা বাতিল</button>
           </div>
           <input type="hidden" id="editCenterId" />
 
+          <!-- Step 1: Month, Weekdays, Date Picker -->
+          <div class="p-4 bg-emerald-50/60 border border-emerald-200 rounded space-y-3.5">
+            <p class="text-xs font-bold text-emerald-900 uppercase tracking-wide">১ম ধাপ: মাস, সপ্তাহের বার ও তারিখ নির্বাচন</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">মাস নির্বাচন করুন <span class="text-red-600">*</span></label>
+                <select id="cMonth" required class="w-full px-3 py-2 rounded border border-slate-300 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">তারিখ পিকার (একাধিক তারিখ নির্বাচনযোগ্য) <span class="text-red-600">*</span></label>
+                <div class="flex gap-2">
+                  <input type="date" id="cDatePicker" onchange="addPickedDate('annual')" class="flex-grow px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
+                  <button type="button" onclick="addPickedDate('annual')" class="px-3 py-2 bg-emerald-800 text-white text-xs font-bold rounded hover:bg-emerald-900 whitespace-nowrap">
+                    তারিখ যুক্ত
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selected Dates Chips -->
+            <div>
+              <span class="text-[11px] font-bold text-slate-600">নির্বাচিত তারিখসমূহ:</span>
+              <div id="cSelectedDatesBox" class="flex flex-wrap gap-1.5 mt-1.5 min-h-[28px]">
+                <span class="text-xs text-slate-400">কোনো তারিখ নির্বাচন করা হয়নি</span>
+              </div>
+            </div>
+
+            <!-- Weekdays Checkboxes -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">সপ্তাহের কোন কোন বার চলবে <span class="text-red-600">*</span></label>
+              <div id="cWeekdaysBox" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Step 2: Ward, Zone, Thana -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">ওয়ার্ড নং (সিলেক্ট করলে জোন অটো আসবে) <span class="text-red-600">*</span></label>
@@ -357,7 +399,8 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Step 3: Center Info & Hours -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">টিকাকেন্দ্রের নাম <span class="text-red-600">*</span></label>
               <input type="text" id="cName" required placeholder="যেমন: উত্তরা ৩নং সেক্টর ওয়ার্ড ইপিআই রুম" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
@@ -368,6 +411,10 @@
                 <option value="স্থায়ী-ওয়ার্ড ইপিআই রুম">স্থায়ী-ওয়ার্ড ইপিআই রুম</option>
                 <option value="স্যাটেলাইট">স্যাটেলাইট</option>
               </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">খোলা থাকার সময় <span class="text-red-600">*</span></label>
+              <input type="text" id="cHours" required value="সকাল ৯:০০ - দুপুর ২:০০" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
             </div>
           </div>
 
@@ -386,22 +433,11 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">সপ্তাহে কোন বার / মাসের কোন দিন চলে <span class="text-red-600">*</span></label>
-              <input type="text" id="cDays" required placeholder="প্রতি রবি ও বুধবার / মাসের ১ম ও ৩য় সোমবার" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">খোলা থাকার সময় <span class="text-red-600">*</span></label>
-              <input type="text" id="cHours" required value="সকাল ৯:০০ - দুপুর ২:০০" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
-            </div>
-          </div>
-
           <!-- Multiple Vaccinators -->
           <div class="p-3.5 bg-slate-50 rounded border border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-800">ভ্যাক্সিনেটরের নাম ও মোবাইল নাম্বার (একাধিক যোগ করা যাবে)</label>
-              <button type="button" onclick="addVaccinatorRow()" class="px-2.5 py-1 bg-emerald-800 text-white text-xs font-bold rounded hover:bg-emerald-900">
+              <button type="button" onclick="addVaccinatorRow('vaccinatorsContainer')" class="px-2.5 py-1 bg-emerald-800 text-white text-xs font-bold rounded hover:bg-emerald-900">
                 + আরও ভ্যাক্সিনেটর যোগ করুন
               </button>
             </div>
@@ -423,18 +459,234 @@
           </div>
 
           <button type="submit" class="px-6 py-2.5 bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm rounded">
-            মাইক্রোপ্লান সংরক্ষণ করুন
+            বার্ষিক মাইক্রোপ্লান সংরক্ষণ করুন
           </button>
         </form>
 
-        <!-- Saved Centers Table/List -->
+        <!-- Saved Centers List -->
         <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
-          <h3 class="font-bold text-slate-900 text-base mb-3">সংরক্ষিত টিকাকেন্দ্রের তালিকা (<span id="adminCenterCount">0</span>)</h3>
+          <h3 class="font-bold text-slate-900 text-base mb-3">সংরক্ষিত বার্ষিক টিকাকেন্দ্রের তালিকা (<span id="adminCenterCount">0</span>)</h3>
           <div id="adminCentersList" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <!-- ADMIN TAB 2: REGISTERED USERS DIRECTORY -->
+      <!-- ADMIN TAB 2: SPECIAL CAMPAIGNS & CAMPAIGN MICROPLAN -->
+      <div id="admSectionCampaigns" class="hidden space-y-6">
+        <!-- Step 1: Create / Edit Campaign Form -->
+        <form id="campaignMetaForm" onsubmit="saveCampaignMeta(event)" class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-rose-700 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 id="campMetaFormTitle" class="font-bold text-slate-900 text-base">১ম ধাপ: নতুন বিশেষ টিকাদান ক্যাম্পেইন তৈরি করুন</h3>
+            <button type="button" id="cancelCampMetaEditBtn" onclick="resetCampaignMetaForm()" class="hidden text-xs text-red-700 font-bold underline">সম্পাদনা বাতিল</button>
+          </div>
+          <input type="hidden" id="editCampMetaId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পেইনের নাম <span class="text-red-600">*</span></label>
+              <input type="text" id="campTitle" required placeholder="যেমন: জাতীয় এইচপিভি (HPV) টিকাদান ক্যাম্পেইন ২০২৬" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পেইনের অবস্থা <span class="text-red-600">*</span></label>
+              <select id="campStatus" class="w-full px-3 py-2 rounded border border-slate-300 text-sm bg-white">
+                <option value="চলমান">চলমান</option>
+                <option value="আসন্ন">আসন্ন</option>
+                <option value="সম্পন্ন">সম্পন্ন</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পেইনের সময়কাল <span class="text-red-600">*</span></label>
+              <input type="text" id="campDuration" required placeholder="যেমন: ০১ ডিসেম্বর - ৩১ ডিসেম্বর ২০২৬" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">অনলাইন নিবন্ধন লিংক (VaxEPI)</label>
+              <input type="url" id="campRegLink" value="https://vaxepi.gov.bd/" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পেইনের তথ্য ও সাধারণ নির্দেশিকা <span class="text-red-600">*</span></label>
+            <textarea id="campGuidelines" rows="2" required placeholder="কারা এই টিকা নিতে পারবেন, বয়সসীমা ও প্রয়োজনীয় কাগজপত্র সম্পর্কে লিখুন..."
+              class="w-full px-3 py-2 rounded border border-slate-300 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">টিকা নেওয়ার ধাপসমূহ (প্রতি লাইনে একটি করে ধাপ লিখুন) <span class="text-red-600">*</span></label>
+            <textarea id="campSteps" rows="3" required placeholder="ধাপ ১: VaxEPI পোর্টালে জন্ম নিবন্ধন নম্বর দিয়ে রেজিস্ট্রেশন করুন।&#10;ধাপ ২: টিকা কার্ড ডাউনলোড ও প্রিন্ট করুন।&#10;ধাপ ৩: নির্ধারিত কেন্দ্রে উপস্থিত হয়ে টিকা গ্রহণ করুন।"
+              class="w-full px-3 py-2 rounded border border-slate-300 text-sm"></textarea>
+          </div>
+
+          <button type="submit" class="px-5 py-2.5 bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm rounded">
+            ক্যাম্পেইন সংরক্ষণ করুন
+          </button>
+        </form>
+
+        <!-- List of Created Campaigns -->
+        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-3">
+          <h3 class="font-bold text-slate-900 text-base">তৈরিকৃত বিশেষ ক্যাম্পেইনসমূহ (মাইক্রোপ্লান যুক্ত করতে ক্যাম্পেইন নির্বাচন করুন)</h3>
+          <div id="adminCampaignsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Step 2: Microplan Manager Inside Selected Campaign -->
+        <div id="campaignMicroplanManager" class="hidden bg-white p-5 rounded-lg shadow-sm border-2 border-emerald-800 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+            <div>
+              <span class="px-2 py-0.5 bg-rose-700 text-white text-[11px] font-bold rounded">ক্যাম্পেইন মাইক্রোপ্লান ব্যবস্থাপনা</span>
+              <h3 id="selectedCampHeading" class="font-bold text-slate-900 text-base mt-1">ক্যাম্পেইনের নাম</h3>
+            </div>
+            <button type="button" onclick="closeCampaignMicroplan()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded">
+              বন্ধ করুন
+            </button>
+          </div>
+
+          <!-- CSV Bar for Selected Campaign -->
+          <div class="bg-slate-50 border border-slate-200 border-l-4 border-l-rose-700 rounded p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900 text-xs sm:text-sm">এই ক্যাম্পেইনের মাইক্রোপ্লান CSV আপলোড ও এক্সপোর্ট</p>
+              <p class="text-[11px] text-slate-500">বার্ষিক মাইক্রোপ্লানের অনুরূপ CSV ফরমেট (মাস, বার, তারিখসহ)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadCsvTemplate('campaign')" class="px-3 py-1.5 bg-white border border-slate-300 text-slate-800 text-xs font-bold rounded hover:bg-slate-100">
+                নমুনা CSV ডাউনলোড
+              </button>
+              <label class="px-3 py-1.5 bg-rose-700 text-white text-xs font-bold rounded cursor-pointer hover:bg-rose-800">
+                ক্যাম্পেইন CSV আপলোড
+                <input type="file" accept=".csv" onchange="handleCsvUpload(event, 'campaign')" class="hidden" />
+              </label>
+              <button type="button" onclick="exportSelectedCampaignCsv()" class="px-3 py-1.5 bg-slate-800 text-white text-xs font-bold rounded hover:bg-slate-900">
+                CSV এক্সপোর্ট
+              </button>
+            </div>
+          </div>
+
+          <!-- Add / Edit Center Form Inside Selected Campaign -->
+          <form id="campCenterForm" onsubmit="saveCampaignCenter(event)" class="space-y-4 border border-slate-200 p-4 rounded bg-slate-50/40">
+            <div class="flex items-center justify-between">
+              <h4 id="campCenterFormTitle" class="font-bold text-slate-900 text-sm">এই ক্যাম্পেইনে নতুন টিকাকেন্দ্র যোগ করুন</h4>
+              <button type="button" id="cancelCampCenterEditBtn" onclick="resetCampCenterForm()" class="hidden text-xs text-red-700 font-bold underline">সম্পাদনা বাতিল</button>
+            </div>
+            <input type="hidden" id="editCampCenterId" />
+
+            <!-- Month, Weekdays, Date Picker -->
+            <div class="p-3.5 bg-white border border-slate-200 rounded space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">মাস নির্বাচন করুন <span class="text-red-600">*</span></label>
+                  <select id="ccMonth" required class="w-full px-3 py-2 rounded border border-slate-300 text-sm bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">তারিখ পিকার (একাধিক তারিখ নির্বাচনযোগ্য) <span class="text-red-600">*</span></label>
+                  <div class="flex gap-2">
+                    <input type="date" id="ccDatePicker" onchange="addPickedDate('campaign')" class="flex-grow px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
+                    <button type="button" onclick="addPickedDate('campaign')" class="px-3 py-2 bg-rose-700 text-white text-xs font-bold rounded hover:bg-rose-800 whitespace-nowrap">
+                      তারিখ যুক্ত
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <span class="text-[11px] font-bold text-slate-600">নির্বাচিত তারিখসমূহ:</span>
+                <div id="ccSelectedDatesBox" class="flex flex-wrap gap-1.5 mt-1 min-h-[26px]">
+                  <span class="text-xs text-slate-400">কোনো তারিখ নির্বাচন করা হয়নি</span>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">সপ্তাহের কোন কোন বার চলবে <span class="text-red-600">*</span></label>
+                <div id="ccWeekdaysBox" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ওয়ার্ড নং <span class="text-red-600">*</span></label>
+                <select id="ccWard" required onchange="autoFillZoneThana('ccWard', 'ccZone', 'ccThana')" class="w-full px-3 py-2 rounded border border-slate-300 text-sm bg-white">
+                  <option value="">-- ওয়ার্ড নির্বাচন করুন --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">জোন (স্বয়ংক্রিয়)</label>
+                <input type="text" id="ccZone" readonly class="w-full px-3 py-2 rounded border border-slate-200 bg-slate-100 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">সংশ্লিষ্ট থানা</label>
+                <input type="text" id="ccThana" required class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাম্পেইন কেন্দ্রের নাম <span class="text-red-600">*</span></label>
+                <input type="text" id="ccName" required placeholder="কেন্দ্র বা বিদ্যালয়ের নাম" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">কেন্দ্রের ধরন</label>
+                <select id="ccType" class="w-full px-3 py-2 rounded border border-slate-300 text-sm bg-white">
+                  <option value="স্থায়ী-ওয়ার্ড ইপিআই রুম">স্থায়ী-ওয়ার্ড ইপিআই রুম</option>
+                  <option value="স্যাটেলাইট">স্যাটেলাইট</option>
+                  <option value="বিশেষ ক্যাম্পেইন কেন্দ্র">বিশেষ ক্যাম্পেইন কেন্দ্র</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">খোলা থাকার সময় <span class="text-red-600">*</span></label>
+                <input type="text" id="ccHours" required value="সকাল ৮:৩০ - বিকাল ৩:৩০" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">বিস্তারিত ঠিকানা <span class="text-red-600">*</span></label>
+                <input type="text" id="ccAddress" required placeholder="রোড, ব্লক, এলাকা" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Latitude (জিও লোকেশন)</label>
+                <input type="number" step="any" id="ccLat" placeholder="23.7925" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Longitude (জিও লোকেশন)</label>
+                <input type="number" step="any" id="ccLng" placeholder="90.4078" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <!-- Multiple Vaccinators -->
+            <div class="p-3 bg-white rounded border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-slate-800">ভ্যাক্সিনেটরের নাম ও মোবাইল নাম্বার</label>
+                <button type="button" onclick="addVaccinatorRow('ccVaccinatorsContainer')" class="px-2.5 py-1 bg-emerald-800 text-white text-xs font-bold rounded">
+                  + আরও ভ্যাক্সিনেটর
+                </button>
+              </div>
+              <div id="ccVaccinatorsContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3 bg-white rounded border border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-slate-800">ইপিআই সুপারভাইজার</p>
+                <input type="text" id="ccSupName" required placeholder="সুপারভাইজারের নাম" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+                <input type="text" id="ccSupPhone" required placeholder="সুপারভাইজারের মোবাইল" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+              <div class="p-3 bg-white rounded border border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-slate-800">সহকারী স্বাস্থ্য কর্মকর্তা</p>
+                <input type="text" id="ccAhoName" required placeholder="সহকারী স্বাস্থ্য কর্মকর্তার নাম" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+                <input type="text" id="ccAhoPhone" required placeholder="সহকারী স্বাস্থ্য কর্মকর্তার মোবাইল" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              </div>
+            </div>
+
+            <button type="submit" class="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm rounded">
+              ক্যাম্পেইন কেন্দ্র সংরক্ষণ করুন
+            </button>
+          </form>
+
+          <!-- Centers Inside Selected Campaign -->
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-2">এই ক্যাম্পেইনের অধীনস্থ টিকাকেন্দ্রসমূহ (<span id="selectedCampCenterCount">0</span>)</h4>
+            <div id="selectedCampCentersList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN TAB 3: REGISTERED USERS DIRECTORY -->
       <div id="admSectionUsers" class="hidden space-y-4">
         <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
@@ -469,48 +721,25 @@
         </div>
       </div>
 
-      <!-- ADMIN TAB 3: SPECIAL CAMPAIGNS -->
-      <div id="admSectionCampaigns" class="hidden space-y-5">
-        <form onsubmit="saveCampaign(event)" class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-4">
-          <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">বিশেষ টিকাদান ক্যাম্পেইন মাইক্রোপ্লান যোগ করুন</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="campTitle" required placeholder="ক্যাম্পেইনের নাম (যেমন: জাতীয় HPV ক্যাম্পেইন)" class="px-3 py-2 rounded border border-slate-300 text-sm" />
-            <input type="text" id="campDate" required placeholder="তারিখ ও সময়কাল" class="px-3 py-2 rounded border border-slate-300 text-sm" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="campWard" required onchange="autoFillZoneThana('campWard', 'campZone', 'campThana')" class="px-3 py-2 rounded border border-slate-300 text-sm bg-white">
-              <option value="">-- ওয়ার্ড নির্বাচন করুন --</option>
-            </select>
-            <input type="text" id="campZone" readonly placeholder="জোন" class="px-3 py-2 rounded border border-slate-200 bg-slate-100 text-sm" />
-            <input type="text" id="campThana" placeholder="থানা" class="px-3 py-2 rounded border border-slate-300 text-sm" />
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input type="text" id="campCenter" required placeholder="ক্যাম্পেইন কেন্দ্রের নাম ও ঠিকানা" class="px-3 py-2 rounded border border-slate-300 text-sm" />
-            <input type="text" id="campContact" required placeholder="দায়িত্বপ্রাপ্ত কর্মকর্তার নাম ও মোবাইল" class="px-3 py-2 rounded border border-slate-300 text-sm" />
-          </div>
-          <button type="submit" class="px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold text-sm rounded">
-            ক্যাম্পেইন প্রকাশ করুন
-          </button>
-        </form>
-        <div id="adminCampaignsList" class="space-y-2.5"></div>
-      </div>
-
-      <!-- ADMIN TAB 4: BANNERS / POSTERS -->
+      <!-- ADMIN TAB 4: BANNERS / POSTERS (16:9 RATIO) -->
       <div id="admSectionBanners" class="hidden space-y-5">
         <form onsubmit="saveBanner(event)" class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 space-y-4">
-          <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">হোমপেজ ব্যানার বা পোস্টার সংযোজন</h3>
+          <div class="border-b border-slate-100 pb-2">
+            <h3 class="font-bold text-slate-900 text-base">হোমপেজ ব্যানার বা পোস্টার সংযোজন (১৬:৯ অনুপাত)</h3>
+            <p class="text-xs text-slate-500">সঠিক প্রদর্শনের জন্য ১৬:৯ অনুপাতের ছবি (যেমন: ১৬০০×৯০০ বা ১২৮০×৭২০ পিক্সেল) আপলোড করুন</p>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input type="text" id="banTitle" required placeholder="ব্যানারের শিরোনাম" class="px-3 py-2 rounded border border-slate-300 text-sm" />
             <input type="url" id="banLink" value="https://vaxepi.gov.bd/" placeholder="নির্দেশিত লিংক (URL)" class="px-3 py-2 rounded border border-slate-300 text-sm" />
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1">ছবি আপলোড করুন (JPG/PNG)</label>
+              <label class="block text-xs font-bold text-slate-600 mb-1">১৬:৯ ছবি আপলোড করুন (JPG/PNG)</label>
               <input type="file" id="banFile" accept="image/*" class="w-full text-xs border border-slate-300 rounded p-1.5" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">অথবা ছবির সরাসরি লিংক (URL) দিন</label>
-              <input type="url" id="banUrl" placeholder="https://example.com/poster.jpg" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
+              <input type="url" id="banUrl" placeholder="https://example.com/banner-16x9.jpg" class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
             </div>
           </div>
           <button type="submit" class="px-5 py-2 bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm rounded">
@@ -552,7 +781,7 @@
               <input type="text" id="setHelpline" required class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">এডমিন WhatsApp নাম্বার (যেমন: 8801700000000)</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">এডমিন WhatsApp নাম্বার (যেমন: 8801312768513)</label>
               <input type="text" id="setWhatsapp" required class="w-full px-3 py-2 rounded border border-slate-300 text-sm" />
             </div>
           </div>
@@ -583,7 +812,7 @@
       </div>
       <div id="chatFaqContainer" class="p-3 max-h-60 overflow-y-auto space-y-2 bg-slate-50"></div>
       <div class="p-3 bg-white border-t border-slate-200">
-        <a id="whatsappChatLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener"
+        <a id="whatsappChatLink" href="https://wa.me/8801312768513" target="_blank" rel="noopener"
           class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded flex items-center justify-center gap-2">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
           এডমিনের সাথে সরাসরি WhatsApp চ্যাট করুন
@@ -632,7 +861,10 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // 1. DNCC 54 WARDS -> ZONE & PRIMARY THANA MAPPING
+    // 1. CONSTANTS & DNCC 54 WARDS MAPPING
+    const MONTHS_BN = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+    const WEEKDAYS_BN = ['শনিবার', 'রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার'];
+
     const DNCC_WARD_MAP = {
       1: { zone: 'জোন ১', thana: 'উত্তরা মডেল (পূর্ব ও পশ্চিম) থানা' },
       17: { zone: 'জোন ১', thana: 'খিলক্ষেত ও ক্যান্টনমেন্ট থানা' },
@@ -694,6 +926,9 @@
     const DEFAULT_CENTERS = [
       {
         id: 'c1',
+        month: 'ডিসেম্বর',
+        weekdays: ['রবিবার', 'মঙ্গলবার', 'বৃহস্পতিবার'],
+        dates: ['2026-12-06', '2026-12-08', '2026-12-10', '2026-12-13'],
         ward: '1',
         zone: 'জোন ১',
         thana: 'উত্তরা মডেল (পূর্ব ও পশ্চিম) থানা',
@@ -702,7 +937,6 @@
         address: 'রোড-৭, সেক্টর-৩, উত্তরা, ঢাকা',
         lat: 23.8679,
         lng: 90.3965,
-        days: 'প্রতি রবি, মঙ্গল ও বৃহস্পতিবার',
         hours: 'সকাল ৯:০০ - দুপুর ২:০০',
         vaccinators: [
           { name: 'ফারহানা আক্তার', phone: '01711223344' },
@@ -715,6 +949,9 @@
       },
       {
         id: 'c2',
+        month: 'ডিসেম্বর',
+        weekdays: ['সোমবার', 'বুধবার'],
+        dates: ['2026-12-07', '2026-12-09', '2026-12-14'],
         ward: '11',
         zone: 'জোন ৪',
         thana: 'মিরপুর মডেল থানা',
@@ -723,7 +960,6 @@
         address: 'হাউজ-১২, রোড-৩, কল্যাণপুর, মিরপুর',
         lat: 23.7785,
         lng: 90.3612,
-        days: 'প্রতি সোমবার ও বুধবার',
         hours: 'সকাল ৯:০০ - দুপুর ১:৩০',
         vaccinators: [
           { name: 'নাসরিন সুলতানা', phone: '01911223344' }
@@ -735,6 +971,47 @@
       }
     ];
 
+    const DEFAULT_CAMPAIGNS = [
+      {
+        id: 'camp1',
+        title: 'জাতীয় এইচপিভি (HPV) জরায়ুমুখ ক্যান্সার প্রতিরোধী টিকাদান ক্যাম্পেইন ২০২৬',
+        status: 'চলমান',
+        duration: '০১ ডিসেম্বর - ৩১ ডিসেম্বর ২০২৬',
+        regLink: 'https://vaxepi.gov.bd/',
+        guidelines: '১০ থেকে ১৪ বছর বয়সী সকল কিশোরী (৫ম থেকে ৯ম শ্রেণির ছাত্রী এবং শিক্ষা প্রতিষ্ঠান বহির্ভূত কিশোরী) এই ক্যাম্পেইনের আওতায় সম্পূর্ণ বিনামূল্যে ১ ডোজ HPV টিকা গ্রহণ করতে পারবে। টিকা গ্রহণের পূর্বে ভরা পেটে কেন্দ্রে আসার পরামর্শ দেওয়া হলো।',
+        steps: [
+          'প্রথমে সরকারি VaxEPI পোর্টালে (vaxepi.gov.bd) কিশোরীর ১৭ ডিজিটের অনলাইন জন্ম নিবন্ধন নম্বর ও অভিভাবকের মোবাইল নম্বর দিয়ে নিবন্ধন সম্পন্ন করুন।',
+          'নিবন্ধন সম্পন্ন হলে পোর্টাল থেকে HPV টিকা কার্ডটি ডাউনলোড ও প্রিন্ট করে নিন।',
+          'নিচের মাইক্রোপ্লান তালিকা থেকে আপনার ওয়ার্ডের নির্ধারিত ক্যাম্পেইন কেন্দ্র, বার ও তারিখ দেখে নিন।',
+          'নির্ধারিত তারিখে প্রিন্টকৃত টিকা কার্ডসহ কেন্দ্রে উপস্থিত হয়ে দায়িত্বপ্রাপ্ত ভ্যাক্সিনেটরের মাধ্যমে টিকা গ্রহণ করুন।'
+        ],
+        centers: [
+          {
+            id: 'cc1',
+            month: 'ডিসেম্বর',
+            weekdays: ['রবিবার', 'মঙ্গলবার', 'বৃহস্পতিবার'],
+            dates: ['2026-12-06', '2026-12-08', '2026-12-10'],
+            ward: '18',
+            zone: 'জোন ৩',
+            thana: 'গুলশান ও ভাটারা থানা',
+            name: 'গুলশান-২ নগর স্বাস্থ্য কেন্দ্র (বিশেষ ক্যাম্পেইন বুথ)',
+            type: 'বিশেষ ক্যাম্পেইন কেন্দ্র',
+            address: 'রোড-৪৫, গুলশান-২, ঢাকা',
+            lat: 23.7925,
+            lng: 90.4078,
+            hours: 'সকাল ৮:৩০ - বিকাল ৩:৩০',
+            vaccinators: [
+              { name: 'শিরিন আক্তার', phone: '01722334455' }
+            ],
+            supName: 'মোঃ সাইফুল ইসলাম',
+            supPhone: '01712000111',
+            ahoName: 'ডাঃ তানজিনা হক',
+            ahoPhone: '01713000222'
+          }
+        ]
+      }
+    ];
+
     const DEFAULT_GUIDELINES = [
       { id: 'g1', category: 'শিশু', vaccine: 'বিসিজি (BCG) ও ওপিভি-০', timing: 'জন্মের পরপরই (১৪ দিনের মধ্যে)', desc: 'যক্ষ্মা ও পোলিও রোগ প্রতিরোধ করে।' },
       { id: 'g2', category: 'শিশু', vaccine: 'পেন্টাভ্যালেন্ট-১, পিসিভি-১, ওপিভি-১, আইপিভি-১', timing: '৬ সপ্তাহ (৪২ দিন) বয়সে', desc: 'ডিপথেরিয়া, হুপিংকাশি, ধনুষ্টংকার, হেপাটাইটিস-বি, হিব ও নিউমোনিয়া প্রতিরোধ করে।' },
@@ -742,19 +1019,6 @@
       { id: 'g4', category: 'কিশোরী', vaccine: 'এইচপিভি (HPV) টিকা', timing: '১০ - ১৪ বছর বয়সী কিশোরী (৫ম-৯ম শ্রেণি)', desc: 'জরায়ুমুখ ক্যান্সার প্রতিরোধ করে। VaxEPI-তে রেজিস্ট্রেশন আবশ্যক।' },
       { id: 'g5', category: 'গর্ভবতী মহিলা', vaccine: 'টিডি-১ ও টিডি-২ (TT/Td)', timing: 'গর্ভাবস্থার ৪র্থ ও ৫ম মাসে (৪ সপ্তাহ ব্যবধানে)', desc: 'মা ও নবজাতকের ধনুষ্টংকার প্রতিরোধ করে।' },
       { id: 'g6', category: 'মা', vaccine: 'টিডি ৫ ডোজ সিডিউল (Td 1-5)', timing: '১৫ - ৪৯ বছর বয়সী সকল নারী', desc: 'নির্ধারিত বিরতিতে ৫ ডোজ সম্পন্ন করলে আজীবন ধনুষ্টংকার সুরক্ষা দেয়।' }
-    ];
-
-    const DEFAULT_CAMPAIGNS = [
-      {
-        id: 'camp1',
-        title: 'জাতীয় HPV (জরায়ুমুখ ক্যান্সার প্রতিরোধী) টিকাদান ক্যাম্পেইন',
-        date: 'চলমান (সকাল ৮:৩০ - বিকাল ৩:৩০)',
-        ward: '18',
-        zone: 'জোন ৩',
-        thana: 'গুলশান ও ভাটারা থানা',
-        center: 'গুলশান-২ নগর স্বাস্থ্য কেন্দ্র ও সকল মাধ্যমিক বিদ্যালয়',
-        contact: 'ইপিআই সুপারভাইজার: 01712000111'
-      }
     ];
 
     const DEFAULT_BANNERS = [
@@ -775,13 +1039,13 @@
     let users = JSON.parse(localStorage.getItem('dncc_users') || 'null') || [
       { name: 'ডেমো নাগরিক', mobile: '01711000000', password: '123456', ward: '1', address: 'হাউজ-১০, রোড-৪, সেক্টর-৩, উত্তরা, ঢাকা', createdAt: '০১/১২/২০২৬' }
     ];
-    let centers = JSON.parse(localStorage.getItem('dncc_centers') || 'null') || DEFAULT_CENTERS;
+    let centers = JSON.parse(localStorage.getItem('dncc_centers_v2') || 'null') || DEFAULT_CENTERS;
     let guidelines = JSON.parse(localStorage.getItem('dncc_guidelines') || 'null') || DEFAULT_GUIDELINES;
-    let campaigns = JSON.parse(localStorage.getItem('dncc_campaigns') || 'null') || DEFAULT_CAMPAIGNS;
+    let campaigns = JSON.parse(localStorage.getItem('dncc_campaigns_v2') || 'null') || DEFAULT_CAMPAIGNS;
     let banners = JSON.parse(localStorage.getItem('dncc_banners') || 'null') || DEFAULT_BANNERS;
     let settings = JSON.parse(localStorage.getItem('dncc_settings') || 'null') || {
       helpline: '১৬১০৬',
-      whatsapp: '8801700000000',
+      whatsapp: '8801312768513',
       faqs: DEFAULT_FAQS
     };
 
@@ -789,16 +1053,21 @@
     let userLocation = null;
     let currentBannerIdx = 0;
 
+    // Multi-date picker state
+    let annualPickedDates = [];
+    let campPickedDates = [];
+    let activeAdminCampaignId = null;
+
     function persistAll() {
       localStorage.setItem('dncc_users', JSON.stringify(users));
-      localStorage.setItem('dncc_centers', JSON.stringify(centers));
+      localStorage.setItem('dncc_centers_v2', JSON.stringify(centers));
       localStorage.setItem('dncc_guidelines', JSON.stringify(guidelines));
-      localStorage.setItem('dncc_campaigns', JSON.stringify(campaigns));
+      localStorage.setItem('dncc_campaigns_v2', JSON.stringify(campaigns));
       localStorage.setItem('dncc_banners', JSON.stringify(banners));
       localStorage.setItem('dncc_settings', JSON.stringify(settings));
     }
 
-    // 4. HELPER: BANGLA TO ENGLISH DIGITS & PHONE NORMALIZATION
+    // 4. HELPERS
     function normalizeMobile(raw) {
       if (!raw) return '';
       const bnDigits = '০১২৩৪৫৬৭৮৯';
@@ -806,6 +1075,16 @@
       converted = converted.replace(/[\s\-()+]/g, '');
       if (converted.startsWith('8801')) converted = '0' + converted.slice(3);
       return converted.trim();
+    }
+
+    function formatDateBn(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const bnDigits = '০১২৩৪৫৬৭৮৯';
+      const toBn = (s) => s.replace(/\d/g, (d) => bnDigits[d]);
+      const monthName = MONTHS_BN[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${toBn(parts[2])} ${monthName} ${toBn(parts[0])}`;
     }
 
     function showAuthAlert(msg, isError = true) {
@@ -823,7 +1102,7 @@
       if (el) el.type = el.type === 'password' ? 'text' : 'password';
     }
 
-    // 5. AUTHENTICATION (LOGIN / REGISTER / LOGOUT)
+    // 5. AUTHENTICATION
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('loginForm');
       const regForm = document.getElementById('registerForm');
@@ -849,15 +1128,21 @@
       try {
         const rawId = document.getElementById('loginIdentifier').value.trim();
         const password = document.getElementById('loginPassword').value.trim();
+        const normId = normalizeMobile(rawId);
 
         if (!rawId || !password) {
           showAuthAlert('মোবাইল নাম্বার/ইউজার আইডি এবং পাসওয়ার্ড প্রদান করুন।', true);
           return;
         }
 
-        // Admin Login
-        if (rawId.toLowerCase() === 'admin' && password === 'dncc1234') {
-          currentUser = { role: 'admin', name: 'DNCC Admin', mobile: 'admin' };
+        // Admin Login (Nur Hayat)
+        if ((rawId.toLowerCase() === 'admin' || normId === '01312768513') && password === 'dncc1234') {
+          currentUser = {
+            role: 'admin',
+            name: 'নুর হায়াত',
+            designation: 'আইটি এডমিন',
+            mobile: '০১৩১২৭৬৮৫১৩'
+          };
           localStorage.setItem('dncc_session', JSON.stringify(currentUser));
           showAuthAlert('প্রশাসনিক লগইন সফল হয়েছে। ড্যাশবোর্ডে প্রবেশ করছেন...', false);
           setTimeout(renderAppView, 250);
@@ -865,9 +1150,7 @@
         }
 
         // Public User Login
-        const mobile = normalizeMobile(rawId);
-        const found = users.find((u) => normalizeMobile(u.mobile) === mobile && u.password === password);
-
+        const found = users.find((u) => normalizeMobile(u.mobile) === normId && u.password === password);
         if (!found) {
           showAuthAlert('ভুল মোবাইল নাম্বার অথবা পাসওয়ার্ড। নতুন ব্যবহারকারী হলে নিবন্ধন করুন।', true);
           return;
@@ -942,7 +1225,7 @@
 
       document.getElementById('footerHelplineText').textContent = settings.helpline || '১৬১০৬';
       document.getElementById('footerHelplineLink').href = 'tel:' + normalizeMobile(settings.helpline || '16106');
-      document.getElementById('whatsappChatLink').href = 'https://wa.me/' + (settings.whatsapp || '8801700000000');
+      document.getElementById('whatsappChatLink').href = 'https://wa.me/' + (settings.whatsapp || '8801312768513');
 
       if (!currentUser) {
         authView.classList.remove('hidden');
@@ -969,12 +1252,10 @@
       }
     }
 
-    // 7. POPULATE WARD, ZONE, THANA DROPDOWNS
-    function initWardDropdowns() {
+    // 7. INITIALIZE DROPDOWNS, MONTHS, WEEKDAYS
+    function initFormControls() {
       const sortedWards = Object.keys(DNCC_WARD_MAP).map(Number).sort((a, b) => a - b);
-      const wardSelects = ['regWard', 'filterWard', 'cWard', 'campWard'];
-
-      wardSelects.forEach((id) => {
+      ['regWard', 'filterWard', 'cWard', 'ccWard'].forEach((id) => {
         const sel = document.getElementById(id);
         if (!sel) return;
         const firstOpt = sel.options[0].outerHTML;
@@ -995,6 +1276,90 @@
       if (fThana) {
         fThana.innerHTML = '<option value="">সকল থানা</option>' + thanas.map((t) => `<option value="${t}">${t}</option>`).join('');
       }
+
+      // Months Dropdowns
+      ['cMonth', 'ccMonth'].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel) {
+          sel.innerHTML = MONTHS_BN.map((m) => `<option value="${m}">${m}</option>`).join('');
+        }
+      });
+      const fMonth = document.getElementById('filterMonth');
+      if (fMonth) {
+        fMonth.innerHTML = '<option value="">সকল মাস</option>' + MONTHS_BN.map((m) => `<option value="${m}">${m}</option>`).join('');
+      }
+
+      // Weekdays Checkboxes
+      renderWeekdayCheckboxes('cWeekdaysBox', 'c_wd');
+      renderWeekdayCheckboxes('ccWeekdaysBox', 'cc_wd');
+    }
+
+    function renderWeekdayCheckboxes(containerId, namePrefix) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = WEEKDAYS_BN.map((day) => `
+        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 rounded text-xs font-semibold text-slate-700 cursor-pointer hover:border-emerald-700 select-none">
+          <input type="checkbox" name="${namePrefix}" value="${day}" class="accent-emerald-800 rounded" />
+          <span>${day}</span>
+        </label>
+      `).join('');
+    }
+
+    function getCheckedWeekdays(namePrefix) {
+      return [...document.querySelectorAll(`input[name="${namePrefix}"]:checked`)].map((cb) => cb.value);
+    }
+
+    function setCheckedWeekdays(namePrefix, daysArr = []) {
+      document.querySelectorAll(`input[name="${namePrefix}"]`).forEach((cb) => {
+        cb.checked = daysArr.includes(cb.value);
+      });
+    }
+
+    // Multi-date Picker Helpers
+    function addPickedDate(scope) {
+      const input = document.getElementById(scope === 'annual' ? 'cDatePicker' : 'ccDatePicker');
+      if (!input || !input.value) return;
+      const val = input.value;
+      if (scope === 'annual') {
+        if (!annualPickedDates.includes(val)) {
+          annualPickedDates.push(val);
+          annualPickedDates.sort();
+        }
+        renderPickedDates('annual');
+      } else {
+        if (!campPickedDates.includes(val)) {
+          campPickedDates.push(val);
+          campPickedDates.sort();
+        }
+        renderPickedDates('campaign');
+      }
+      input.value = '';
+    }
+
+    function removePickedDate(scope, val) {
+      if (scope === 'annual') {
+        annualPickedDates = annualPickedDates.filter((d) => d !== val);
+        renderPickedDates('annual');
+      } else {
+        campPickedDates = campPickedDates.filter((d) => d !== val);
+        renderPickedDates('campaign');
+      }
+    }
+
+    function renderPickedDates(scope) {
+      const box = document.getElementById(scope === 'annual' ? 'cSelectedDatesBox' : 'ccSelectedDatesBox');
+      const arr = scope === 'annual' ? annualPickedDates : campPickedDates;
+      if (!box) return;
+      if (!arr.length) {
+        box.innerHTML = '<span class="text-xs text-slate-400">কোনো তারিখ নির্বাচন করা হয়নি</span>';
+        return;
+      }
+      box.innerHTML = arr.map((d) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-800 text-white text-xs font-semibold rounded">
+          ${formatDateBn(d)}
+          <button type="button" onclick="removePickedDate('${scope}', '${d}')" class="text-emerald-200 hover:text-white font-bold">×</button>
+        </span>
+      `).join('');
     }
 
     function autoFillZoneThana(wardElId, zoneElId, thanaElId) {
@@ -1009,7 +1374,130 @@
       }
     }
 
-    // 8. PUBLIC DASHBOARD LOGIC
+    // 8. SHARED CENTER CARD RENDERER (1st: Google Maps Direction, 2nd: Vaccinator, 3rd: Expandable Details)
+    function buildCenterCardHtml(c, uniquePrefix = 'ann') {
+      const cardUid = `${uniquePrefix}_${c.id}`;
+      const mapUrl = (c.lat && c.lng)
+        ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + ', ' + c.address + ', Dhaka')}`;
+
+      const weekdaysText = Array.isArray(c.weekdays) ? c.weekdays.join(', ') : (c.days || '');
+      const datesText = Array.isArray(c.dates) && c.dates.length
+        ? c.dates.map(formatDateBn).join(', ')
+        : 'নির্ধারিত তারিখ উল্লেখ নেই';
+
+      return `
+      <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-emerald-800 p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
+        <!-- BASIC CENTER SUMMARY -->
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-bold border ${c.type === 'স্যাটেলাইট' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-emerald-50 text-emerald-900 border-emerald-300'}">
+                ${c.type}
+              </span>
+              ${c.month ? `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-800 text-white">মাস: ${c.month}</span>` : ''}
+            </div>
+            ${c.dist !== null && c.dist !== undefined ? `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-300">দূরত্ব: ${c.dist.toFixed(2)} কি.মি.</span>` : ''}
+          </div>
+          <h4 class="font-bold text-slate-900 text-base pt-1">${c.name}</h4>
+          <p class="text-xs font-semibold text-emerald-800">${c.zone} | ওয়ার্ড নং: ${c.ward} | ${c.thana}</p>
+          <div class="text-xs text-slate-600 space-y-1 pt-1">
+            <p><span class="font-bold text-slate-700">ঠিকানা:</span> ${c.address}</p>
+            <p><span class="font-bold text-slate-700">সপ্তাহের বার:</span> ${weekdaysText}</p>
+            <p><span class="font-bold text-slate-700">নির্ধারিত তারিখ:</span> ${datesText}</p>
+            <p><span class="font-bold text-slate-700">সময়সূচি:</span> ${c.hours}</p>
+          </div>
+        </div>
+
+        <!-- 1ST: GOOGLE LOCATION DIRECTION BUTTON -->
+        <div>
+          <a href="${mapUrl}" target="_blank" rel="noopener"
+            class="w-full py-2.5 px-3 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            গুগল ম্যাপ লোকেশন ও ডিরেকশন
+          </a>
+        </div>
+
+        <!-- 2ND: VACCINATOR DETAILS -->
+        <div class="bg-slate-50 border border-slate-200 rounded p-3 space-y-2 text-xs">
+          <p class="font-bold text-slate-800 border-b border-slate-200 pb-1">ভ্যাক্সিনেটরের তথ্য</p>
+          ${(c.vaccinators && c.vaccinators.length) ? c.vaccinators.map((v) => `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-semibold text-slate-900">${v.name}</p>
+                <p class="text-[11px] text-slate-500">পদবি: ভ্যাক্সিনেটর</p>
+              </div>
+              <a href="tel:${v.phone}" class="px-2.5 py-1 bg-white border border-emerald-700 text-emerald-800 hover:bg-emerald-800 hover:text-white font-bold rounded transition flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                ${v.phone}
+              </a>
+            </div>
+          `).join('') : '<p class="text-slate-500">তথ্য সংযুক্ত নেই</p>'}
+        </div>
+
+        <!-- 3RD: EXPANDABLE DETAILS BUTTON & HIDDEN PANEL -->
+        <div class="pt-1">
+          <button type="button" onclick="toggleCenterDetails('${cardUid}')"
+            class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold rounded flex items-center justify-between transition">
+            <span id="detailsBtnText_${cardUid}">বিস্তারিত দেখুন (কর্মকর্তাদের নম্বর ও অন্যান্য তথ্য)</span>
+            <svg id="detailsBtnIcon_${cardUid}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="details_${cardUid}" class="hidden mt-2.5 p-3 bg-slate-50 border border-slate-200 rounded space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div>
+                <p class="font-bold text-slate-900">${c.supName || 'নির্ধারিত নেই'}</p>
+                <p class="text-[11px] text-slate-500">পদবি: ইপিআই সুপারভাইজার</p>
+              </div>
+              ${c.supPhone ? `
+                <a href="tel:${c.supPhone}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  ${c.supPhone}
+                </a>
+              ` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div>
+                <p class="font-bold text-slate-900">${c.ahoName || 'নির্ধারিত নেই'}</p>
+                <p class="text-[11px] text-slate-500">পদবি: সহকারী স্বাস্থ্য কর্মকর্তা</p>
+              </div>
+              ${c.ahoPhone ? `
+                <a href="tel:${c.ahoPhone}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                  ${c.ahoPhone}
+                </a>
+              ` : ''}
+            </div>
+
+            <div class="text-[11px] text-slate-600 space-y-0.5">
+              <p><span class="font-bold">কেন্দ্রের ধরন:</span> ${c.type}</p>
+              ${(c.lat && c.lng) ? `<p><span class="font-bold">জিও কোঅর্ডিনেট:</span> ${c.lat}, ${c.lng}</p>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+      `;
+    }
+
+    function toggleCenterDetails(cardUid) {
+      const panel = document.getElementById('details_' + cardUid);
+      const btnText = document.getElementById('detailsBtnText_' + cardUid);
+      const btnIcon = document.getElementById('detailsBtnIcon_' + cardUid);
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        if (btnText) btnText.textContent = 'বিস্তারিত সংক্ষিপ্ত করুন';
+        if (btnIcon) btnIcon.style.transform = 'rotate(180deg)';
+      } else {
+        panel.classList.add('hidden');
+        if (btnText) btnText.textContent = 'বিস্তারিত দেখুন (কর্মকর্তাদের নম্বর ও অন্যান্য তথ্য)';
+        if (btnIcon) btnIcon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // 9. PUBLIC DASHBOARD LOGIC
     function switchPublicTab(tab) {
       ['Centers', 'Calculator', 'Campaigns'].forEach((t) => {
         const sec = document.getElementById('pubSection' + t);
@@ -1026,6 +1514,7 @@
     }
 
     function renderPublicAll() {
+      document.getElementById('pubCampaignBadge').textContent = campaigns.length;
       renderPublicBanners();
       renderPublicCenters();
       renderPublicGuidelines();
@@ -1044,7 +1533,7 @@
       if (currentBannerIdx >= banners.length) currentBannerIdx = 0;
       const b = banners[currentBannerIdx];
       container.innerHTML = `
-        <img src="${b.image}" alt="${b.title}" class="w-full h-full object-contain bg-slate-900" />
+        <img src="${b.image}" alt="${b.title}" class="w-full h-full object-cover bg-slate-900" />
         <div class="absolute inset-x-0 bottom-0 bg-slate-900/90 p-3.5 text-white flex flex-wrap items-center justify-between gap-2 border-t border-slate-700">
           <p class="font-bold text-xs sm:text-sm">${b.title}</p>
           ${b.link ? `<a href="${b.link}" target="_blank" rel="noopener" class="px-3 py-1 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded">বিস্তারিত / নিবন্ধন</a>` : ''}
@@ -1085,6 +1574,7 @@
           userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
           status.textContent = `লোকেশন নির্ণীত হয়েছে (${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}) — নিকটতম কেন্দ্রসমূহ আগে দেখানো হচ্ছে`;
           renderPublicCenters();
+          renderPublicCampaigns();
         },
         () => {
           status.textContent = 'লোকেশন অনুমতি পাওয়া যায়নি। পাশের ড্রপডাউন থেকে এলাকা নির্বাচন করুন।';
@@ -1102,26 +1592,11 @@
         document.getElementById('locationStatus').textContent = 'নির্বাচিত এলাকার দূরত্ব অনুযায়ী টিকাকেন্দ্রসমূহ সাজানো হয়েছে';
       }
       renderPublicCenters();
-    }
-
-    function toggleCenterDetails(centerId) {
-      const panel = document.getElementById('details_' + centerId);
-      const btnText = document.getElementById('detailsBtnText_' + centerId);
-      const btnIcon = document.getElementById('detailsBtnIcon_' + centerId);
-      if (!panel) return;
-      const isHidden = panel.classList.contains('hidden');
-      if (isHidden) {
-        panel.classList.remove('hidden');
-        if (btnText) btnText.textContent = 'বিস্তারিত সংক্ষিপ্ত করুন';
-        if (btnIcon) btnIcon.style.transform = 'rotate(180deg)';
-      } else {
-        panel.classList.add('hidden');
-        if (btnText) btnText.textContent = 'বিস্তারিত দেখুন (কর্মকর্তাদের নম্বর ও অন্যান্য তথ্য)';
-        if (btnIcon) btnIcon.style.transform = 'rotate(0deg)';
-      }
+      renderPublicCampaigns();
     }
 
     function renderPublicCenters() {
+      const m = document.getElementById('filterMonth').value;
       const z = document.getElementById('filterZone').value;
       const w = document.getElementById('filterWard').value;
       const t = document.getElementById('filterThana').value;
@@ -1132,6 +1607,7 @@
         return { ...c, dist };
       });
 
+      if (m) list = list.filter((c) => c.month === m);
       if (z) list = list.filter((c) => c.zone === z);
       if (w) list = list.filter((c) => String(c.ward) === String(w));
       if (t) list = list.filter((c) => c.thana === t);
@@ -1153,103 +1629,95 @@
         return;
       }
 
-      container.innerHTML = list.map((c) => {
-        const mapUrl = (c.lat && c.lng)
-          ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
-          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + ', ' + c.address + ', Dhaka')}`;
+      container.innerHTML = list.map((c) => buildCenterCardHtml(c, 'ann')).join('');
+    }
+
+    // Public Special Campaigns Render (Multiple Campaigns + Guidelines + Steps + Microplan Centers)
+    function renderPublicCampaigns() {
+      const container = document.getElementById('publicCampaignsList');
+      if (!campaigns.length) {
+        container.innerHTML = '<div class="bg-white p-6 rounded-lg text-center text-slate-500 border border-slate-200 text-sm">বর্তমানে কোনো বিশেষ ক্যাম্পেইন চলমান নেই।</div>';
+        return;
+      }
+
+      container.innerHTML = campaigns.map((camp) => {
+        const campCenters = (camp.centers || []).map((c) => {
+          const dist = userLocation ? getDistanceKm(userLocation.lat, userLocation.lng, Number(c.lat), Number(c.lng)) : null;
+          return { ...c, dist };
+        });
+        if (userLocation) campCenters.sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
 
         return `
-        <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-emerald-800 p-4 sm:p-5 flex flex-col justify-between space-y-3.5">
-          <!-- 1. BASIC CENTER SUMMARY -->
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-2.5 py-0.5 rounded text-[11px] font-bold border ${c.type === 'স্যাটেলাইট' ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-emerald-50 text-emerald-900 border-emerald-300'}">
-                ${c.type}
-              </span>
-              ${c.dist !== null ? `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-300">দূরত্ব: ${c.dist.toFixed(2)} কি.মি.</span>` : ''}
+        <div class="bg-white rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-rose-700 overflow-hidden">
+          <!-- Campaign Header -->
+          <div class="p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded text-xs font-bold ${camp.status === 'চলমান' ? 'bg-emerald-800 text-white' : 'bg-amber-100 text-amber-900 border border-amber-300'}">
+                  ${camp.status || 'চলমান'}
+                </span>
+                <span class="text-xs font-semibold text-slate-600">সময়কাল: ${camp.duration}</span>
+              </div>
+              <h4 class="font-bold text-slate-900 text-lg pt-1">${camp.title}</h4>
             </div>
-            <h4 class="font-bold text-slate-900 text-base pt-1">${c.name}</h4>
-            <p class="text-xs font-semibold text-emerald-800">${c.zone} | ওয়ার্ড নং: ${c.ward} | ${c.thana}</p>
-            <div class="text-xs text-slate-600 space-y-1 pt-1">
-              <p><span class="font-bold text-slate-700">ঠিকানা:</span> ${c.address}</p>
-              <p><span class="font-bold text-slate-700">টিকাদান বার/দিন:</span> ${c.days}</p>
-              <p><span class="font-bold text-slate-700">সময়সূচি:</span> ${c.hours}</p>
+            ${camp.regLink ? `
+              <a href="${camp.regLink}" target="_blank" rel="noopener" class="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded transition">
+                অনলাইন নিবন্ধন (VaxEPI)
+              </a>
+            ` : ''}
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Guidelines & Steps Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded bg-slate-50 border border-slate-200 space-y-1.5">
+                <h5 class="font-bold text-slate-900 text-sm border-b border-slate-200 pb-1.5">ক্যাম্পেইনের তথ্য ও নির্দেশিকা</h5>
+                <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${camp.guidelines}</p>
+              </div>
+
+              <div class="p-4 rounded bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+                <h5 class="font-bold text-emerald-950 text-sm border-b border-emerald-200 pb-1.5">টিকা নেওয়ার ধাপসমূহ</h5>
+                <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-800 leading-relaxed">
+                  ${(camp.steps || []).map((st) => `<li>${st.replace(/^ধাপ\s*[০-৯0-9]+[:ঃ.\-]\s*/, '')}</li>`).join('')}
+                </ol>
+              </div>
             </div>
-          </div>
 
-          <!-- 2. FIRST: GOOGLE LOCATION DIRECTION BUTTON -->
-          <div>
-            <a href="${mapUrl}" target="_blank" rel="noopener"
-              class="w-full py-2.5 px-3 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded flex items-center justify-center gap-2 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-              গুগল ম্যাপ লোকেশন ও ডিরেকশন
-            </a>
-          </div>
-
-          <!-- 3. SECOND: VACCINATOR DETAILS -->
-          <div class="bg-slate-50 border border-slate-200 rounded p-3 space-y-2 text-xs">
-            <p class="font-bold text-slate-800 border-b border-slate-200 pb-1">ভ্যাক্সিনেটরের তথ্য</p>
-            ${(c.vaccinators && c.vaccinators.length) ? c.vaccinators.map((v) => `
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="font-semibold text-slate-900">${v.name}</p>
-                  <p class="text-[11px] text-slate-500">পদবি: ভ্যাক্সিনেটর</p>
-                </div>
-                <a href="tel:${v.phone}" class="px-2.5 py-1 bg-white border border-emerald-700 text-emerald-800 hover:bg-emerald-800 hover:text-white font-bold rounded transition flex items-center gap-1">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                  ${v.phone}
-                </a>
-              </div>
-            `).join('') : '<p class="text-slate-500">তথ্য সংযুক্ত নেই</p>'}
-          </div>
-
-          <!-- 4. EXPANDABLE DETAILS BUTTON & HIDDEN PANEL -->
-          <div class="pt-1">
-            <button type="button" onclick="toggleCenterDetails('${c.id}')"
-              class="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold rounded flex items-center justify-between transition">
-              <span id="detailsBtnText_${c.id}">বিস্তারিত দেখুন (কর্মকর্তাদের নম্বর ও অন্যান্য তথ্য)</span>
-              <svg id="detailsBtnIcon_${c.id}" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </button>
-
-            <div id="details_${c.id}" class="hidden mt-2.5 p-3 bg-slate-50 border border-slate-200 rounded space-y-2.5 text-xs">
-              <!-- EPI Supervisor -->
-              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                <div>
-                  <p class="font-bold text-slate-900">${c.supName || 'নির্ধারিত নেই'}</p>
-                  <p class="text-[11px] text-slate-500">পদবি: ইপিআই সুপারভাইজার</p>
-                </div>
-                ${c.supPhone ? `
-                  <a href="tel:${c.supPhone}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    ${c.supPhone}
-                  </a>
-                ` : ''}
+            <!-- Campaign Microplan Centers -->
+            <div class="pt-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-slate-200 pb-2">
+                <h5 class="font-bold text-slate-900 text-sm">এই ক্যাম্পেইনের নির্ধারিত টিকাকেন্দ্র ও মাইক্রোপ্লান (${campCenters.length}টি কেন্দ্র)</h5>
+                <select onchange="filterCampaignCenters('${camp.id}', this.value)" class="px-2.5 py-1 border border-slate-300 rounded text-xs bg-white">
+                  <option value="">সকল ওয়ার্ড</option>
+                  ${[...new Set(campCenters.map((x) => x.ward))].sort((a, b) => a - b).map((w) => `<option value="${w}">ওয়ার্ড ${w}</option>`).join('')}
+                </select>
               </div>
 
-              <!-- Assistant Health Officer -->
-              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
-                <div>
-                  <p class="font-bold text-slate-900">${c.ahoName || 'নির্ধারিত নেই'}</p>
-                  <p class="text-[11px] text-slate-500">পদবি: সহকারী স্বাস্থ্য কর্মকর্তা</p>
-                </div>
-                ${c.ahoPhone ? `
-                  <a href="tel:${c.ahoPhone}" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                    ${c.ahoPhone}
-                  </a>
-                ` : ''}
-              </div>
-
-              <!-- Additional Info -->
-              <div class="text-[11px] text-slate-600 space-y-0.5">
-                <p><span class="font-bold">কেন্দ্রের ধরন:</span> ${c.type}</p>
-                ${(c.lat && c.lng) ? `<p><span class="font-bold">জিও কোঅর্ডিনেট:</span> ${c.lat}, ${c.lng}</p>` : ''}
+              <div id="pubCampCenters_${camp.id}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${campCenters.length
+                  ? campCenters.map((c) => buildCenterCardHtml(c, 'camp_' + camp.id)).join('')
+                  : '<p class="col-span-full text-xs text-slate-500 py-4 text-center bg-slate-50 rounded border border-slate-200">এই ক্যাম্পেইনের কেন্দ্র তালিকা শীঘ্রই হালনাগাদ করা হবে।</p>'}
               </div>
             </div>
           </div>
         </div>
         `;
       }).join('');
+    }
+
+    function filterCampaignCenters(campId, wardVal) {
+      const camp = campaigns.find((x) => x.id === campId);
+      const box = document.getElementById('pubCampCenters_' + campId);
+      if (!camp || !box) return;
+      let list = (camp.centers || []).map((c) => {
+        const dist = userLocation ? getDistanceKm(userLocation.lat, userLocation.lng, Number(c.lat), Number(c.lng)) : null;
+        return { ...c, dist };
+      });
+      if (wardVal) list = list.filter((c) => String(c.ward) === String(wardVal));
+      if (userLocation) list.sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
+      box.innerHTML = list.length
+        ? list.map((c) => buildCenterCardHtml(c, 'camp_' + camp.id)).join('')
+        : '<p class="col-span-full text-xs text-slate-500 py-4 text-center">নির্বাচিত ওয়ার্ডে কেন্দ্র পাওয়া যায়নি।</p>';
     }
 
     // Vaccine Calculator
@@ -1303,29 +1771,6 @@
       `).join('');
     }
 
-    function renderPublicCampaigns() {
-      const container = document.getElementById('publicCampaignsList');
-      if (!campaigns.length) {
-        container.innerHTML = '<div class="col-span-full bg-white p-6 rounded-lg text-center text-slate-500 border border-slate-200 text-sm">বর্তমানে কোনো বিশেষ ক্যাম্পেইন চলমান নেই।</div>';
-        return;
-      }
-      container.innerHTML = campaigns.map((c) => `
-        <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200 border-t-4 border-t-rose-700 space-y-2">
-          <span class="px-2.5 py-0.5 bg-rose-50 text-rose-800 border border-rose-200 text-xs font-bold rounded">${c.zone} | ওয়ার্ড ${c.ward}</span>
-          <h4 class="font-bold text-slate-900 text-base pt-1">${c.title}</h4>
-          <p class="text-xs text-slate-600"><span class="font-bold">তারিখ ও সময়:</span> ${c.date}</p>
-          <p class="text-xs text-slate-600"><span class="font-bold">কেন্দ্র:</span> ${c.center} (${c.thana})</p>
-          <p class="text-xs text-slate-600"><span class="font-bold">যোগাযোগ:</span> ${c.contact}</p>
-          <div class="pt-1">
-            <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener" class="inline-block px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded">
-              অনলাইন নিবন্ধন (VaxEPI)
-            </a>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // Chat Box
     function toggleChatBox() {
       document.getElementById('chatBox').classList.toggle('hidden');
     }
@@ -1340,12 +1785,12 @@
       `).join('');
     }
 
-    // 9. ADMIN DASHBOARD LOGIC
+    // 10. ADMIN DASHBOARD LOGIC
     function switchAdminTab(tab) {
       const map = {
         microplan: 'Microplan',
-        users: 'Users',
         campaigns: 'Campaigns',
+        users: 'Users',
         banners: 'Banners',
         guidelines: 'Guidelines',
         settings: 'Settings'
@@ -1367,19 +1812,496 @@
 
     function renderAdminAll() {
       if (!document.getElementById('vaccinatorsContainer').children.length) {
-        addVaccinatorRow();
+        addVaccinatorRow('vaccinatorsContainer');
       }
       renderAdminCenters();
-      renderAdminUsers();
       renderAdminCampaigns();
+      renderAdminUsers();
       renderAdminBanners();
       renderAdminGuidelines();
       document.getElementById('setHelpline').value = settings.helpline || '১৬১০৬';
-      document.getElementById('setWhatsapp').value = settings.whatsapp || '8801700000000';
+      document.getElementById('setWhatsapp').value = settings.whatsapp || '8801312768513';
       renderAdminFaqs();
     }
 
-    // Admin Users Directory Render & Export
+    // Vaccinator Dynamic Rows
+    function addVaccinatorRow(containerId, name = '', phone = '') {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const div = document.createElement('div');
+      div.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 vaccinator-row';
+      div.innerHTML = `
+        <input type="text" placeholder="ভ্যাক্সিনেটরের নাম" value="${name}" required class="v-name px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
+        <div class="flex gap-2">
+          <input type="text" placeholder="ভ্যাক্সিনেটরের মোবাইল নাম্বার" value="${phone}" required class="v-phone flex-grow px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
+          <button type="button" onclick="this.closest('.vaccinator-row').remove()" class="px-3 py-2 bg-red-100 text-red-800 font-bold rounded text-xs">বাদ</button>
+        </div>
+      `;
+      container.appendChild(div);
+    }
+
+    // Annual Microplan Save / Edit / Delete
+    function saveCenter(event) {
+      event.preventDefault();
+      const weekdays = getCheckedWeekdays('c_wd');
+      if (!weekdays.length) {
+        alert('অনুগ্রহ করে সপ্তাহের কমপক্ষে একটি বার নির্বাচন করুন।');
+        return;
+      }
+      if (!annualPickedDates.length) {
+        alert('অনুগ্রহ করে তারিখ পিকার থেকে কমপক্ষে একটি তারিখ যুক্ত করুন।');
+        return;
+      }
+
+      const id = document.getElementById('editCenterId').value || 'c_' + Date.now();
+      const vRows = [...document.querySelectorAll('#vaccinatorsContainer .vaccinator-row')];
+      const vaccinators = vRows.map((r) => ({
+        name: r.querySelector('.v-name').value.trim(),
+        phone: r.querySelector('.v-phone').value.trim()
+      })).filter((v) => v.name && v.phone);
+
+      const centerObj = {
+        id,
+        month: document.getElementById('cMonth').value,
+        weekdays,
+        dates: [...annualPickedDates],
+        ward: document.getElementById('cWard').value,
+        zone: document.getElementById('cZone').value,
+        thana: document.getElementById('cThana').value.trim(),
+        name: document.getElementById('cName').value.trim(),
+        type: document.getElementById('cType').value,
+        address: document.getElementById('cAddress').value.trim(),
+        lat: document.getElementById('cLat').value,
+        lng: document.getElementById('cLng').value,
+        hours: document.getElementById('cHours').value.trim(),
+        vaccinators,
+        supName: document.getElementById('cSupName').value.trim(),
+        supPhone: document.getElementById('cSupPhone').value.trim(),
+        ahoName: document.getElementById('cAhoName').value.trim(),
+        ahoPhone: document.getElementById('cAhoPhone').value.trim()
+      };
+
+      const idx = centers.findIndex((c) => c.id === id);
+      if (idx > -1) centers[idx] = centerObj;
+      else centers.unshift(centerObj);
+
+      persistAll();
+      resetCenterForm();
+      renderAdminCenters();
+      alert('বার্ষিক মাইক্রোপ্লান সফলভাবে সংরক্ষিত হয়েছে।');
+    }
+
+    function editCenter(id) {
+      const c = centers.find((x) => x.id === id);
+      if (!c) return;
+      document.getElementById('editCenterId').value = c.id;
+      document.getElementById('centerFormTitle').textContent = 'বার্ষিক মাইক্রোপ্লান সম্পাদনা';
+      document.getElementById('cancelCenterEditBtn').classList.remove('hidden');
+
+      document.getElementById('cMonth').value = c.month || MONTHS_BN[0];
+      setCheckedWeekdays('c_wd', c.weekdays || []);
+      annualPickedDates = [...(c.dates || [])];
+      renderPickedDates('annual');
+
+      document.getElementById('cWard').value = c.ward;
+      document.getElementById('cZone').value = c.zone;
+      document.getElementById('cThana').value = c.thana;
+      document.getElementById('cName').value = c.name;
+      document.getElementById('cType').value = c.type;
+      document.getElementById('cAddress').value = c.address;
+      document.getElementById('cLat').value = c.lat || '';
+      document.getElementById('cLng').value = c.lng || '';
+      document.getElementById('cHours').value = c.hours;
+      document.getElementById('cSupName').value = c.supName;
+      document.getElementById('cSupPhone').value = c.supPhone;
+      document.getElementById('cAhoName').value = c.ahoName;
+      document.getElementById('cAhoPhone').value = c.ahoPhone;
+
+      const vc = document.getElementById('vaccinatorsContainer');
+      vc.innerHTML = '';
+      (c.vaccinators || []).forEach((v) => addVaccinatorRow('vaccinatorsContainer', v.name, v.phone));
+      if (!vc.children.length) addVaccinatorRow('vaccinatorsContainer');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCenterForm() {
+      document.getElementById('centerForm').reset();
+      document.getElementById('editCenterId').value = '';
+      document.getElementById('centerFormTitle').textContent = 'নতুন বার্ষিক ইপিআই মাইক্রোপ্লান সংযোজন';
+      document.getElementById('cancelCenterEditBtn').classList.add('hidden');
+      setCheckedWeekdays('c_wd', []);
+      annualPickedDates = [];
+      renderPickedDates('annual');
+      document.getElementById('vaccinatorsContainer').innerHTML = '';
+      addVaccinatorRow('vaccinatorsContainer');
+    }
+
+    function deleteCenter(id) {
+      if (!confirm('আপনি কি নিশ্চিতভাবে এই টিকাকেন্দ্রটি মুছে ফেলতে চান?')) return;
+      centers = centers.filter((c) => c.id !== id);
+      persistAll();
+      renderAdminCenters();
+    }
+
+    function renderAdminCenters() {
+      document.getElementById('adminCenterCount').textContent = centers.length;
+      const list = document.getElementById('adminCentersList');
+      list.innerHTML = centers.map((c) => {
+        const wd = Array.isArray(c.weekdays) ? c.weekdays.join(', ') : (c.days || '');
+        const dt = Array.isArray(c.dates) ? c.dates.map(formatDateBn).join(', ') : '';
+        return `
+        <div class="p-3.5 rounded border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <p class="font-bold text-slate-900 text-sm">${c.name} <span class="text-xs font-normal text-emerald-800">(${c.type})</span></p>
+            <p class="text-xs text-slate-700 font-semibold">মাস: ${c.month || '-'} | বার: ${wd}</p>
+            ${dt ? `<p class="text-xs text-slate-600">তারিখ: ${dt}</p>` : ''}
+            <p class="text-xs text-slate-500">${c.zone} | ওয়ার্ড ${c.ward} | ${c.address} (${c.hours})</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editCenter('${c.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded">সম্পাদনা</button>
+            <button type="button" onclick="deleteCenter('${c.id}')" class="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded">মুছুন</button>
+          </div>
+        </div>
+        `;
+      }).join('');
+    }
+
+    // CSV Template, Upload & Export (Shared by Annual & Campaign Microplans)
+    function downloadCsvTemplate(scope) {
+      const headers = 'Month,Weekdays,Dates,Ward,CenterName,CenterType,Address,Lat,Lng,Hours,Vaccinator1Name,Vaccinator1Phone,SupervisorName,SupervisorPhone,AHOName,AHOPhone\n';
+      const sample = 'ডিসেম্বর,"রবিবার; মঙ্গলবার; বৃহস্পতিবার","2026-12-06; 2026-12-08; 2026-12-10",1,উত্তরা ১নং সেক্টর ওয়ার্ড ইপিআই রুম,স্থায়ী-ওয়ার্ড ইপিআই রুম,"রোড-৫, সেক্টর-১, উত্তরা",23.8650,90.3980,সকাল ৯:০০ - দুপুর ২:০০,রহিমা খাতুন,01711000001,মোঃ করিম উদ্দিন,01711000002,ডাঃ সাদিয়া ইসলাম,01711000003\n';
+      const blob = new Blob(['\uFEFF' + headers + sample], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = scope === 'campaign' ? 'DNCC_EPI_Campaign_Microplan_Template.csv' : 'DNCC_EPI_Annual_Microplan_Template.csv';
+      a.click();
+    }
+
+    function exportCentersCsv(listArr, filename) {
+      const headers = 'Month,Weekdays,Dates,Ward,Zone,Thana,CenterName,CenterType,Address,Lat,Lng,Hours,Vaccinators,SupervisorName,SupervisorPhone,AHOName,AHOPhone\n';
+      const rows = listArr.map((c) => {
+        const wd = Array.isArray(c.weekdays) ? c.weekdays.join('; ') : (c.days || '');
+        const dt = Array.isArray(c.dates) ? c.dates.join('; ') : '';
+        const vStr = (c.vaccinators || []).map((v) => `${v.name}:${v.phone}`).join('; ');
+        return [`"${c.month || ''}"`, `"${wd}"`, `"${dt}"`, c.ward, c.zone, `"${c.thana}"`, `"${c.name}"`, `"${c.type}"`, `"${c.address}"`, c.lat, c.lng, `"${c.hours}"`, `"${vStr}"`, `"${c.supName}"`, c.supPhone, `"${c.ahoName}"`, c.ahoPhone].join(',');
+      }).join('\n');
+      const blob = new Blob(['\uFEFF' + headers + rows], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    function exportSelectedCampaignCsv() {
+      const camp = campaigns.find((x) => x.id === activeAdminCampaignId);
+      if (!camp) return;
+      exportCentersCsv(camp.centers || [], `DNCC_Campaign_${camp.id}.csv`);
+    }
+
+    function handleCsvUpload(event, scope) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (scope === 'campaign' && !activeAdminCampaignId) {
+        alert('প্রথমে একটি বিশেষ ক্যাম্পেইন নির্বাচন করুন।');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const lines = e.target.result.split(/\r?\n/).filter((l) => l.trim());
+        let added = 0;
+        const targetCamp = scope === 'campaign' ? campaigns.find((x) => x.id === activeAdminCampaignId) : null;
+        if (targetCamp && !targetCamp.centers) targetCamp.centers = [];
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map((s) => s.replace(/^"|"$/g, '').trim());
+          if (cols.length >= 12) {
+            const month = cols[0] || MONTHS_BN[0];
+            const weekdays = cols[1] ? cols[1].split(/[;|,]/).map((s) => s.trim()).filter(Boolean) : [];
+            const dates = cols[2] ? cols[2].split(/[;|,]/).map((s) => s.trim()).filter(Boolean) : [];
+            const ward = cols[3];
+            const info = DNCC_WARD_MAP[ward] || { zone: 'জোন ১', thana: '' };
+
+            const newEntry = {
+              id: 'csv_' + Date.now() + '_' + i,
+              month,
+              weekdays,
+              dates,
+              ward,
+              zone: info.zone,
+              thana: info.thana,
+              name: cols[4],
+              type: cols[5] || (scope === 'campaign' ? 'বিশেষ ক্যাম্পেইন কেন্দ্র' : 'স্যাটেলাইট'),
+              address: cols[6],
+              lat: cols[7] || '',
+              lng: cols[8] || '',
+              hours: cols[9] || 'সকাল ৯:০০ - দুপুর ২:০০',
+              vaccinators: [{ name: cols[10], phone: cols[11] }],
+              supName: cols[12] || '',
+              supPhone: cols[13] || '',
+              ahoName: cols[14] || '',
+              ahoPhone: cols[15] || ''
+            };
+
+            if (scope === 'campaign' && targetCamp) {
+              targetCamp.centers.unshift(newEntry);
+            } else {
+              centers.unshift(newEntry);
+            }
+            added++;
+          }
+        }
+        persistAll();
+        if (scope === 'campaign') {
+          renderSelectedCampaignCenters();
+          renderAdminCampaigns();
+        } else {
+          renderAdminCenters();
+        }
+        event.target.value = '';
+        alert(`${added}টি টিকাকেন্দ্র CSV থেকে সফলভাবে যুক্ত হয়েছে।`);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // 11. SPECIAL CAMPAIGNS ADMIN LOGIC (CREATE CAMPAIGN -> MANAGE MICROPLAN INSIDE)
+    function saveCampaignMeta(e) {
+      e.preventDefault();
+      const id = document.getElementById('editCampMetaId').value || 'camp_' + Date.now();
+      const title = document.getElementById('campTitle').value.trim();
+      const status = document.getElementById('campStatus').value;
+      const duration = document.getElementById('campDuration').value.trim();
+      const regLink = document.getElementById('campRegLink').value.trim();
+      const guidelines = document.getElementById('campGuidelines').value.trim();
+      const steps = document.getElementById('campSteps').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+      const idx = campaigns.findIndex((c) => c.id === id);
+      if (idx > -1) {
+        campaigns[idx] = { ...campaigns[idx], title, status, duration, regLink, guidelines, steps };
+      } else {
+        campaigns.unshift({ id, title, status, duration, regLink, guidelines, steps, centers: [] });
+      }
+
+      persistAll();
+      resetCampaignMetaForm();
+      renderAdminCampaigns();
+      openCampaignMicroplan(id);
+      alert('বিশেষ ক্যাম্পেইন সংরক্ষিত হয়েছে। এখন নিচে এই ক্যাম্পেইনের মাইক্রোপ্লান কেন্দ্র যুক্ত করতে পারেন।');
+    }
+
+    function editCampaignMeta(id) {
+      const c = campaigns.find((x) => x.id === id);
+      if (!c) return;
+      document.getElementById('editCampMetaId').value = c.id;
+      document.getElementById('campMetaFormTitle').textContent = 'বিশেষ ক্যাম্পেইন তথ্য সম্পাদনা';
+      document.getElementById('cancelCampMetaEditBtn').classList.remove('hidden');
+
+      document.getElementById('campTitle').value = c.title;
+      document.getElementById('campStatus').value = c.status || 'চলমান';
+      document.getElementById('campDuration').value = c.duration;
+      document.getElementById('campRegLink').value = c.regLink || 'https://vaxepi.gov.bd/';
+      document.getElementById('campGuidelines').value = c.guidelines;
+      document.getElementById('campSteps').value = (c.steps || []).join('\n');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetCampaignMetaForm() {
+      document.getElementById('campaignMetaForm').reset();
+      document.getElementById('editCampMetaId').value = '';
+      document.getElementById('campMetaFormTitle').textContent = '১ম ধাপ: নতুন বিশেষ টিকাদান ক্যাম্পেইন তৈরি করুন';
+      document.getElementById('cancelCampMetaEditBtn').classList.add('hidden');
+    }
+
+    function deleteCampaignMeta(id) {
+      if (!confirm('আপনি কি এই ক্যাম্পেইন ও এর ভেতরের সকল মাইক্রোপ্লান মুছে ফেলতে চান?')) return;
+      campaigns = campaigns.filter((c) => c.id !== id);
+      if (activeAdminCampaignId === id) closeCampaignMicroplan();
+      persistAll();
+      renderAdminCampaigns();
+    }
+
+    function renderAdminCampaigns() {
+      const box = document.getElementById('adminCampaignsList');
+      if (!campaigns.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500">এখনো কোনো বিশেষ ক্যাম্পেইন তৈরি করা হয়নি।</p>';
+        return;
+      }
+      box.innerHTML = campaigns.map((c) => `
+        <div class="p-4 rounded border ${activeAdminCampaignId === c.id ? 'border-emerald-800 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded ${c.status === 'চলমান' ? 'bg-emerald-800 text-white' : 'bg-amber-100 text-amber-900'}">${c.status || 'চলমান'}</span>
+              <span class="text-xs text-slate-500">${c.duration}</span>
+            </div>
+            <p class="font-bold text-slate-900 text-sm mt-1">${c.title}</p>
+            <p class="text-xs text-emerald-800 font-semibold">সংযুক্ত টিকাকেন্দ্র: ${(c.centers || []).length}টি</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openCampaignMicroplan('${c.id}')" class="px-3 py-1.5 bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold rounded">
+              মাইক্রোপ্লান পরিচালনা (${(c.centers || []).length})
+            </button>
+            <button type="button" onclick="editCampaignMeta('${c.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded">সম্পাদনা</button>
+            <button type="button" onclick="deleteCampaignMeta('${c.id}')" class="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openCampaignMicroplan(campId) {
+      const camp = campaigns.find((x) => x.id === campId);
+      if (!camp) return;
+      activeAdminCampaignId = campId;
+      document.getElementById('campaignMicroplanManager').classList.remove('hidden');
+      document.getElementById('selectedCampHeading').textContent = camp.title;
+      resetCampCenterForm();
+      renderAdminCampaigns();
+      renderSelectedCampaignCenters();
+      document.getElementById('campaignMicroplanManager').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeCampaignMicroplan() {
+      activeAdminCampaignId = null;
+      document.getElementById('campaignMicroplanManager').classList.add('hidden');
+      renderAdminCampaigns();
+    }
+
+    function saveCampaignCenter(e) {
+      e.preventDefault();
+      const camp = campaigns.find((x) => x.id === activeAdminCampaignId);
+      if (!camp) return;
+
+      const weekdays = getCheckedWeekdays('cc_wd');
+      if (!weekdays.length) {
+        alert('অনুগ্রহ করে সপ্তাহের কমপক্ষে একটি বার নির্বাচন করুন।');
+        return;
+      }
+      if (!campPickedDates.length) {
+        alert('অনুগ্রহ করে তারিখ পিকার থেকে কমপক্ষে একটি তারিখ যুক্ত করুন।');
+        return;
+      }
+
+      const id = document.getElementById('editCampCenterId').value || 'cc_' + Date.now();
+      const vRows = [...document.querySelectorAll('#ccVaccinatorsContainer .vaccinator-row')];
+      const vaccinators = vRows.map((r) => ({
+        name: r.querySelector('.v-name').value.trim(),
+        phone: r.querySelector('.v-phone').value.trim()
+      })).filter((v) => v.name && v.phone);
+
+      const centerObj = {
+        id,
+        month: document.getElementById('ccMonth').value,
+        weekdays,
+        dates: [...campPickedDates],
+        ward: document.getElementById('ccWard').value,
+        zone: document.getElementById('ccZone').value,
+        thana: document.getElementById('ccThana').value.trim(),
+        name: document.getElementById('ccName').value.trim(),
+        type: document.getElementById('ccType').value,
+        address: document.getElementById('ccAddress').value.trim(),
+        lat: document.getElementById('ccLat').value,
+        lng: document.getElementById('ccLng').value,
+        hours: document.getElementById('ccHours').value.trim(),
+        vaccinators,
+        supName: document.getElementById('ccSupName').value.trim(),
+        supPhone: document.getElementById('ccSupPhone').value.trim(),
+        ahoName: document.getElementById('ccAhoName').value.trim(),
+        ahoPhone: document.getElementById('ccAhoPhone').value.trim()
+      };
+
+      camp.centers = camp.centers || [];
+      const idx = camp.centers.findIndex((c) => c.id === id);
+      if (idx > -1) camp.centers[idx] = centerObj;
+      else camp.centers.unshift(centerObj);
+
+      persistAll();
+      resetCampCenterForm();
+      renderSelectedCampaignCenters();
+      renderAdminCampaigns();
+      alert('ক্যাম্পেইন মাইক্রোপ্লান কেন্দ্র সংরক্ষিত হয়েছে।');
+    }
+
+    function editCampaignCenter(centerId) {
+      const camp = campaigns.find((x) => x.id === activeAdminCampaignId);
+      if (!camp) return;
+      const c = (camp.centers || []).find((x) => x.id === centerId);
+      if (!c) return;
+
+      document.getElementById('editCampCenterId').value = c.id;
+      document.getElementById('campCenterFormTitle').textContent = 'ক্যাম্পেইন টিকাকেন্দ্র সম্পাদনা';
+      document.getElementById('cancelCampCenterEditBtn').classList.remove('hidden');
+
+      document.getElementById('ccMonth').value = c.month || MONTHS_BN[0];
+      setCheckedWeekdays('cc_wd', c.weekdays || []);
+      campPickedDates = [...(c.dates || [])];
+      renderPickedDates('campaign');
+
+      document.getElementById('ccWard').value = c.ward;
+      document.getElementById('ccZone').value = c.zone;
+      document.getElementById('ccThana').value = c.thana;
+      document.getElementById('ccName').value = c.name;
+      document.getElementById('ccType').value = c.type;
+      document.getElementById('ccAddress').value = c.address;
+      document.getElementById('ccLat').value = c.lat || '';
+      document.getElementById('ccLng').value = c.lng || '';
+      document.getElementById('ccHours').value = c.hours;
+      document.getElementById('ccSupName').value = c.supName;
+      document.getElementById('ccSupPhone').value = c.supPhone;
+      document.getElementById('ccAhoName').value = c.ahoName;
+      document.getElementById('ccAhoPhone').value = c.ahoPhone;
+
+      const vc = document.getElementById('ccVaccinatorsContainer');
+      vc.innerHTML = '';
+      (c.vaccinators || []).forEach((v) => addVaccinatorRow('ccVaccinatorsContainer', v.name, v.phone));
+      if (!vc.children.length) addVaccinatorRow('ccVaccinatorsContainer');
+    }
+
+    function resetCampCenterForm() {
+      document.getElementById('campCenterForm').reset();
+      document.getElementById('editCampCenterId').value = '';
+      document.getElementById('campCenterFormTitle').textContent = 'এই ক্যাম্পেইনে নতুন টিকাকেন্দ্র যোগ করুন';
+      document.getElementById('cancelCampCenterEditBtn').classList.add('hidden');
+      setCheckedWeekdays('cc_wd', []);
+      campPickedDates = [];
+      renderPickedDates('campaign');
+      document.getElementById('ccVaccinatorsContainer').innerHTML = '';
+      addVaccinatorRow('ccVaccinatorsContainer');
+    }
+
+    function deleteCampaignCenter(centerId) {
+      const camp = campaigns.find((x) => x.id === activeAdminCampaignId);
+      if (!camp) return;
+      if (!confirm('এই কেন্দ্রটি মুছে ফেলতে চান?')) return;
+      camp.centers = (camp.centers || []).filter((c) => c.id !== centerId);
+      persistAll();
+      renderSelectedCampaignCenters();
+      renderAdminCampaigns();
+    }
+
+    function renderSelectedCampaignCenters() {
+      const camp = campaigns.find((x) => x.id === activeAdminCampaignId);
+      if (!camp) return;
+      const list = camp.centers || [];
+      document.getElementById('selectedCampCenterCount').textContent = list.length;
+      const box = document.getElementById('selectedCampCentersList');
+      if (!list.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500">এই ক্যাম্পেইনে এখনো কোনো কেন্দ্র যুক্ত করা হয়নি।</p>';
+        return;
+      }
+      box.innerHTML = list.map((c) => `
+        <div class="p-3 rounded border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${c.name} (${c.zone}, ওয়ার্ড ${c.ward})</p>
+            <p class="text-slate-600">মাস: ${c.month} | বার: ${(c.weekdays || []).join(', ')} | তারিখ: ${(c.dates || []).map(formatDateBn).join(', ')}</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="editCampaignCenter('${c.id}')" class="px-2.5 py-1 bg-amber-600 text-white font-bold rounded">সম্পাদনা</button>
+            <button type="button" onclick="deleteCampaignCenter('${c.id}')" class="px-2.5 py-1 bg-red-700 text-white font-bold rounded">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 12. ADMIN USERS DIRECTORY, BANNERS (16:9), GUIDELINES & SETTINGS
     function renderAdminUsers() {
       document.getElementById('tabUserCount').textContent = users.length;
       const tbody = document.getElementById('adminUsersTableBody');
@@ -1427,216 +2349,6 @@
       a.click();
     }
 
-    function addVaccinatorRow(name = '', phone = '') {
-      const container = document.getElementById('vaccinatorsContainer');
-      const div = document.createElement('div');
-      div.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 vaccinator-row';
-      div.innerHTML = `
-        <input type="text" placeholder="ভ্যাক্সিনেটরের নাম" value="${name}" required class="v-name px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
-        <div class="flex gap-2">
-          <input type="text" placeholder="ভ্যাক্সিনেটরের মোবাইল নাম্বার" value="${phone}" required class="v-phone flex-grow px-3 py-2 rounded border border-slate-300 text-sm bg-white" />
-          <button type="button" onclick="this.closest('.vaccinator-row').remove()" class="px-3 py-2 bg-red-100 text-red-800 font-bold rounded text-xs">বাদ</button>
-        </div>
-      `;
-      container.appendChild(div);
-    }
-
-    function saveCenter(event) {
-      event.preventDefault();
-      const id = document.getElementById('editCenterId').value || 'c_' + Date.now();
-      const vRows = [...document.querySelectorAll('.vaccinator-row')];
-      const vaccinators = vRows.map((r) => ({
-        name: r.querySelector('.v-name').value.trim(),
-        phone: r.querySelector('.v-phone').value.trim()
-      })).filter((v) => v.name && v.phone);
-
-      const centerObj = {
-        id,
-        ward: document.getElementById('cWard').value,
-        zone: document.getElementById('cZone').value,
-        thana: document.getElementById('cThana').value.trim(),
-        name: document.getElementById('cName').value.trim(),
-        type: document.getElementById('cType').value,
-        address: document.getElementById('cAddress').value.trim(),
-        lat: document.getElementById('cLat').value,
-        lng: document.getElementById('cLng').value,
-        days: document.getElementById('cDays').value.trim(),
-        hours: document.getElementById('cHours').value.trim(),
-        vaccinators,
-        supName: document.getElementById('cSupName').value.trim(),
-        supPhone: document.getElementById('cSupPhone').value.trim(),
-        ahoName: document.getElementById('cAhoName').value.trim(),
-        ahoPhone: document.getElementById('cAhoPhone').value.trim()
-      };
-
-      const idx = centers.findIndex((c) => c.id === id);
-      if (idx > -1) centers[idx] = centerObj;
-      else centers.unshift(centerObj);
-
-      persistAll();
-      resetCenterForm();
-      renderAdminCenters();
-      alert('মাইক্রোপ্লান সফলভাবে সংরক্ষিত হয়েছে।');
-    }
-
-    function editCenter(id) {
-      const c = centers.find((x) => x.id === id);
-      if (!c) return;
-      document.getElementById('editCenterId').value = c.id;
-      document.getElementById('centerFormTitle').textContent = 'টিকাকেন্দ্রের তথ্য সম্পাদনা';
-      document.getElementById('cancelCenterEditBtn').classList.remove('hidden');
-
-      document.getElementById('cWard').value = c.ward;
-      document.getElementById('cZone').value = c.zone;
-      document.getElementById('cThana').value = c.thana;
-      document.getElementById('cName').value = c.name;
-      document.getElementById('cType').value = c.type;
-      document.getElementById('cAddress').value = c.address;
-      document.getElementById('cLat').value = c.lat || '';
-      document.getElementById('cLng').value = c.lng || '';
-      document.getElementById('cDays').value = c.days;
-      document.getElementById('cHours').value = c.hours;
-      document.getElementById('cSupName').value = c.supName;
-      document.getElementById('cSupPhone').value = c.supPhone;
-      document.getElementById('cAhoName').value = c.ahoName;
-      document.getElementById('cAhoPhone').value = c.ahoPhone;
-
-      const vc = document.getElementById('vaccinatorsContainer');
-      vc.innerHTML = '';
-      (c.vaccinators || []).forEach((v) => addVaccinatorRow(v.name, v.phone));
-      if (!vc.children.length) addVaccinatorRow();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function resetCenterForm() {
-      document.getElementById('centerForm').reset();
-      document.getElementById('editCenterId').value = '';
-      document.getElementById('centerFormTitle').textContent = 'নতুন টিকাকেন্দ্রের তথ্য সংযোজন';
-      document.getElementById('cancelCenterEditBtn').classList.add('hidden');
-      document.getElementById('vaccinatorsContainer').innerHTML = '';
-      addVaccinatorRow();
-    }
-
-    function deleteCenter(id) {
-      if (!confirm('আপনি কি নিশ্চিতভাবে এই টিকাকেন্দ্রটি মুছে ফেলতে চান?')) return;
-      centers = centers.filter((c) => c.id !== id);
-      persistAll();
-      renderAdminCenters();
-    }
-
-    function renderAdminCenters() {
-      document.getElementById('adminCenterCount').textContent = centers.length;
-      const list = document.getElementById('adminCentersList');
-      list.innerHTML = centers.map((c) => `
-        <div class="p-3.5 rounded border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="font-bold text-slate-900 text-sm">${c.name} <span class="text-xs font-normal text-emerald-800">(${c.type})</span></p>
-            <p class="text-xs text-slate-600">${c.zone} | ওয়ার্ড ${c.ward} | ${c.address}</p>
-            <p class="text-xs text-slate-500">সময়সূচি: ${c.days} (${c.hours})</p>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="editCenter('${c.id}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded">সম্পাদনা</button>
-            <button type="button" onclick="deleteCenter('${c.id}')" class="px-3 py-1.5 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded">মুছুন</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    // CSV Template, Upload & Export
-    function downloadCsvTemplate() {
-      const headers = 'Ward,CenterName,CenterType,Address,Lat,Lng,Days,Hours,Vaccinator1Name,Vaccinator1Phone,SupervisorName,SupervisorPhone,AHOName,AHOPhone\n';
-      const sample = '1,উত্তরা ১নং সেক্টর ইপিআই কেন্দ্র,স্থায়ী-ওয়ার্ড ইপিআই রুম,"রোড-৫, সেক্টর-১, উত্তরা",23.8650,90.3980,প্রতি রবি ও বুধবার,সকাল ৯:০০ - দুপুর ২:০০,রহিমা খাতুন,01711000001,মোঃ করিম উদ্দিন,01711000002,ডাঃ সাদিয়া ইসলাম,01711000003\n';
-      const blob = new Blob(['\uFEFF' + headers + sample], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'DNCC_EPI_Microplan_Template.csv';
-      a.click();
-    }
-
-    function exportAllCentersCsv() {
-      const headers = 'Ward,Zone,Thana,CenterName,CenterType,Address,Lat,Lng,Days,Hours,Vaccinators,SupervisorName,SupervisorPhone,AHOName,AHOPhone\n';
-      const rows = centers.map((c) => {
-        const vStr = (c.vaccinators || []).map((v) => `${v.name}:${v.phone}`).join('; ');
-        return [c.ward, c.zone, `"${c.thana}"`, `"${c.name}"`, `"${c.type}"`, `"${c.address}"`, c.lat, c.lng, `"${c.days}"`, `"${c.hours}"`, `"${vStr}"`, `"${c.supName}"`, c.supPhone, `"${c.ahoName}"`, c.ahoPhone].join(',');
-      }).join('\n');
-      const blob = new Blob(['\uFEFF' + headers + rows], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'DNCC_EPI_All_Centers.csv';
-      a.click();
-    }
-
-    function handleCsvUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const lines = e.target.result.split(/\r?\n/).filter((l) => l.trim());
-        let added = 0;
-        for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map((s) => s.replace(/^"|"$/g, '').trim());
-          if (cols.length >= 10) {
-            const ward = cols[0];
-            const info = DNCC_WARD_MAP[ward] || { zone: 'জোন ১', thana: '' };
-            centers.unshift({
-              id: 'csv_' + Date.now() + '_' + i,
-              ward,
-              zone: info.zone,
-              thana: info.thana,
-              name: cols[1],
-              type: cols[2] || 'স্যাটেলাইট',
-              address: cols[3],
-              lat: cols[4] || '',
-              lng: cols[5] || '',
-              days: cols[6],
-              hours: cols[7],
-              vaccinators: [{ name: cols[8], phone: cols[9] }],
-              supName: cols[10] || '',
-              supPhone: cols[11] || '',
-              ahoName: cols[12] || '',
-              ahoPhone: cols[13] || ''
-            });
-            added++;
-          }
-        }
-        persistAll();
-        renderAdminCenters();
-        alert(`${added}টি টিকাকেন্দ্র CSV থেকে সফলভাবে যুক্ত হয়েছে।`);
-      };
-      reader.readAsText(file, 'UTF-8');
-    }
-
-    // Campaigns, Banners, Guidelines, Settings
-    function saveCampaign(e) {
-      e.preventDefault();
-      campaigns.unshift({
-        id: 'camp_' + Date.now(),
-        title: document.getElementById('campTitle').value.trim(),
-        date: document.getElementById('campDate').value.trim(),
-        ward: document.getElementById('campWard').value,
-        zone: document.getElementById('campZone').value,
-        thana: document.getElementById('campThana').value,
-        center: document.getElementById('campCenter').value.trim(),
-        contact: document.getElementById('campContact').value.trim()
-      });
-      persistAll();
-      e.target.reset();
-      renderAdminCampaigns();
-      alert('বিশেষ ক্যাম্পেইন প্রকাশিত হয়েছে।');
-    }
-
-    function renderAdminCampaigns() {
-      document.getElementById('adminCampaignsList').innerHTML = campaigns.map((c) => `
-        <div class="bg-white p-3.5 rounded border border-slate-200 flex justify-between items-center">
-          <div>
-            <p class="font-bold text-sm">${c.title} (${c.zone}, ওয়ার্ড ${c.ward})</p>
-            <p class="text-xs text-slate-500">${c.date} | ${c.center}</p>
-          </div>
-          <button type="button" onclick="campaigns = campaigns.filter(x => x.id !== '${c.id}'); persistAll(); renderAdminCampaigns();" class="px-3 py-1 bg-red-700 text-white text-xs font-bold rounded">মুছুন</button>
-        </div>
-      `).join('');
-    }
-
     function saveBanner(e) {
       e.preventDefault();
       const title = document.getElementById('banTitle').value.trim();
@@ -1666,7 +2378,9 @@
     function renderAdminBanners() {
       document.getElementById('adminBannersList').innerHTML = banners.map((b) => `
         <div class="bg-white p-3 rounded border border-slate-200 space-y-2">
-          <img src="${b.image}" class="w-full h-32 object-contain bg-slate-100 rounded" />
+          <div class="w-full aspect-video bg-slate-900 rounded overflow-hidden">
+            <img src="${b.image}" class="w-full h-full object-cover" />
+          </div>
           <p class="font-bold text-xs">${b.title}</p>
           <button type="button" onclick="banners = banners.filter(x => x.id !== '${b.id}'); persistAll(); renderAdminBanners();" class="px-3 py-1 bg-red-700 text-white text-xs font-bold rounded">মুছে ফেলুন</button>
         </div>
@@ -1726,9 +2440,9 @@
       `).join('');
     }
 
-    // 10. INITIALIZE APP ON LOAD
+    // 13. INITIALIZE ON PAGE LOAD
     window.addEventListener('DOMContentLoaded', () => {
-      initWardDropdowns();
+      initFormControls();
       renderAppView();
       setInterval(nextBanner, 5000);
     });
