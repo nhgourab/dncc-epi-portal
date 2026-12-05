@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EPI Search DNCC — ঢাকা উত্তর সিটি কর্পোরেশন ইপিআই টিকাকেন্দ্র ও ইনফরমেশন</title>
+  <title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#065f46">
+    EPI Search DNCC — ঢাকা উত্তর সিটি কর্পোরেশন ইপিআই টিকাকেন্দ্র ও ইনফরমেশন
+  </title>
 
   <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2453,5 +2457,12 @@
       restoreSession();
     });
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js');
+    });
+  }
+</script>
 </body>
 </html>
