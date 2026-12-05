@@ -2,8 +2,8 @@
   "name": "ডিএনসিসি ইপিআই টিকাকেন্দ্র ও ইনফরমেশন",
   "short_name": "DNCC EPI",
   "description": "ঢাকা উত্তর সিটি কর্পোরেশনের নিকটস্থ ইপিআই টিকাকেন্দ্র, টিকা ক্যালকুলেটর ও ক্যাম্পেইনের তথ্য সেবা",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f0fdf4",
@@ -12,12 +12,14 @@
     {
       "src": "https://vaxepi.gov.bd/assets/img/logo_2.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "https://vaxepi.gov.bd/assets/img/logo_2.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
