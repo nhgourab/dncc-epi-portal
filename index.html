@@ -115,60 +115,6 @@
   </div>
 
   <!-- =========================================================
-       GLOBAL OFFICIAL HEADER (NO APP NAME, NO HELPLINE IN HEADER)
-  ========================================================== -->
-  <header class="sticky top-0 z-50 glass-nav border-b border-slate-200 shadow-xs">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <!-- Official Dual Logos + Exact 3-Line Title Hierarchy -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="flex items-center gap-1.5 shrink-0">
-          <img src="https://thumb.wikimedia.org/wikipedia/en/thumb/4/45/Dhaka_North_City_Corporation_Logo.svg/330px-Dhaka_North_City_Corporation_Logo.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
-               alt="DNCC Logo"
-               onerror="this.src='https://placehold.co/64x64/006a4e/ffffff?text=DNCC'"
-               class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full bg-white p-0.5 border border-emerald-200 shadow-2xs" />
-          <img src="https://vaxepi.gov.bd/assets/img/logo_2.png"
-               alt="EPI Logo"
-               onerror="this.src='https://placehold.co/64x64/0d9488/ffffff?text=EPI'"
-               class="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-xl bg-white p-0.5 border border-teal-200 shadow-2xs" />
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-bold text-[#006a4e] leading-tight truncate">ঢাকা উত্তর সিটি কর্পোরেশন</h1>
-          <p class="text-xs sm:text-base font-bold text-slate-900 leading-tight truncate">ডিএনসিসি ইপিআই টিকাকেন্দ্র ও ইনফরমেশন</p>
-          <p class="text-[10px] sm:text-xs text-slate-500 leading-tight truncate">নিকটস্থ টিকাকেন্দ্র, টিকা ক্যালকুলেটর ও ক্যাম্পেইনের তথ্য সেবা</p>
-        </div>
-      </div>
-
-      <!-- Right Controls: VaxEPI Portal + Guide/App Switcher + Logout -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto sm:ml-0">
-        <a href="https://vaxepi.gov.bd/" target="_blank" rel="noopener noreferrer"
-           class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition">
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>VaxEPI পোর্টাল</span>
-        </a>
-
-        <!-- Primary Mode Switcher -->
-        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
-          <button id="top-btn-app" onclick="switchTopMode('app')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-[#006a4e] text-white shadow-xs transition flex items-center gap-1">
-            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">পোর্টাল</span>
-          </button>
-          <button id="top-btn-guide" onclick="switchTopMode('guide')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
-            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-            <span class="hidden md:inline">অ্যাপ তৈরির গাইড ও কোড</span>
-            <span class="md:hidden">গাইড</span>
-          </button>
-        </div>
-
-        <!-- Logout Button -->
-        <button id="global-logout-btn" onclick="logout()" class="hidden px-2.5 sm:px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition items-center gap-1" title="লগআউট">
-          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-          <span class="hidden md:inline">লগআউট</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- =========================================================
        MAIN CONTAINER: APP MODE
   ========================================================== -->
   <div id="mode-app" class="flex-1 flex flex-col">
